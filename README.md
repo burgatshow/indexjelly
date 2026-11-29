@@ -88,14 +88,6 @@ Copy the `IndexJelly_<version>` folder (or the unzipped release) into the Jellyf
 - *Media info* checks whether the database has the stream. Files that ffprobe cannot read (broken files, some `.strm` links) stay missing.
 - Episodes without their own image use a frame extracted from the video. If image extraction is off, many episodes show up under *Primary image*.
 
-### Releasing
-
-1. Bump the version in the `.csproj` (`AssemblyVersion`, `FileVersion`) and in `meta.json`. `build.sh` reads it from the `.csproj`.
-2. Add the version to `CHANGELOG.md` (both languages).
-3. `sh release.sh`: builds `dist/indexjelly_<version>.zip` and `dist/release-notes.md`, and adds the version to `manifest.json`.
-4. GitHub → Releases → new release, tag `v<version>`, attach the zip, publish.
-5. Commit and push `manifest.json`.
-
 ---
 
 ## Magyar
@@ -151,7 +143,3 @@ Vagy kézzel: a `dist/IndexJelly_<verzió>` mappát másold a Jellyfin `plugins`
 - A trickplay- és a fejezetadatokhoz nincs stabil nyilvános API: a szolgáltatásokat a Jellyfin többször átnevezte. Az IndexJelly ezért futásidőben, név alapján keresi meg őket. Ha egy későbbi verzió megváltoztatja ezeket, az adott ellenőrzésnél a *nem olvasható ebben a Jellyfin verzióban* felirat jelenik meg, a többi ellenőrzés pedig továbbra is működik.
 - A *Mediainfó* azt nézi, hogy a stream benne van-e az adatbázisban. Azok a fájlok, amelyeket az ffprobe nem tud beolvasni (sérült fájlok, egyes `.strm` linkek), hiányzóként maradnak a listában.
 - Ha egy epizódnak nincs saját képe, a Jellyfin a videóból vett képkockát használja. Ha a képkinyerés ki van kapcsolva, sok epizód megjelenik az *Elsődleges kép* hiánylistájában.
-
-### Kiadás
-
-A verziót a `.csproj` fájlban és a `meta.json`-ban kell átírni, a változásokat pedig felvenni a `CHANGELOG.md`-be. Ezután `sh release.sh`, majd a GitHub Release-t kézzel kell létrehozni a zip-pel, végül commitolni és pusholni a `manifest.json`-t.
