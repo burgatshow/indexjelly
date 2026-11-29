@@ -8,6 +8,22 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Versions follow the plu
 
 ## English
 
+### [0.6.0] – 2026-11-29
+#### Added
+- **Statistics** page. IndexJelly now stores the state of every library once a day and every finished indexing or library task (in Jellyfin's data folder, `data/indexjelly`). The page shows, for 7 / 30 / 90 days or everything: the indexed percentage now and its change, the items added and the task runs; a line per library of the indexed percentage over time; the items added per day (per week for long periods), stacked by library; every check across all libraries, with a tip for the one with the most missing; and per task the number of runs, the average and last duration, the failures and the last runs.
+- **Tips**: the library page explains, for every check with missing items, what usually causes it and how to fix it. Where a task fills the check in (trickplay, chapter images, library scan), a *Run now* button starts it.
+- **Server load**: the header shows the server's CPU use (with a small curve of the last minutes) and memory use; the ffmpeg / ffprobe processes of a job show their own CPU and memory.
+- The library page shows the library's indexed percentage over the last 30 days.
+- Settings: how long to keep the statistics (365 days by default, 0 keeps everything) and a button that deletes them.
+- API: `GET /IndexJelly/Stats?days=<n>` and `DELETE /IndexJelly/Stats`.
+
+#### Changed
+- New layout, as in StreamJelly 2: pill navigation (*Overview*, *Statistics*, *Settings*). The overview shows the running jobs as large landscape cards with the backdrop of the item being processed, and the library tiles.
+- Clicking a job opens its own page: the item in a large header with the task, the operation, the elapsed time and the load, then the libraries being scanned and everything else the job works on.
+- Clicking a library opens its own page instead of a panel below the tiles: header with the indexed percentage and *Scan library*, the check cards with the missing list, tips, the 30-day curve and the item counts. *Back* or Esc returns to the overview.
+- *Recount* and *Scan all libraries* moved to the Libraries heading; *Recently processed* and *Library tasks* are folding panels.
+- The settings are a page of their own, with an explanation under every setting.
+
 ### [0.5.1] – 2026-11-24
 #### Fixed
 - Items listed as missing something (e.g. an overview) while their page in Jellyfin shows it. The count reads all items of a library in one database query; an item that fails a check there is now checked once more on the instance Jellyfin itself hands out (the one the item page shows), and counts as done when that has it. The server log says how many results were corrected this way.
@@ -73,6 +89,22 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Versions follow the plu
 ---
 
 ## Magyar
+
+### [0.6.0] – 2026-11-29
+#### Új
+- **Statisztika** oldal. Az IndexJelly mostantól naponta egyszer elmenti minden könyvtár állapotát, és minden befejezett indexelési vagy könyvtári feladatot (a Jellyfin adatmappájában, `data/indexjelly`). Az oldal 7 / 30 / 90 napra vagy a teljes időszakra mutatja: a jelenlegi indexeltséget és a változását, az új elemeket és a feladatfutásokat; könyvtáranként egy görbét az indexeltség alakulásáról; a naponta (hosszabb időszaknál hetente) hozzáadott elemeket könyvtárak szerint halmozva; az összes könyvtár ellenőrzéseit, a legtöbb hiánnyal rendelkezőhöz tippel; feladatonként pedig a futások számát, az átlagos és az utolsó futási időt, a hibákat és az utolsó futásokat.
+- **Tippek**: a könyvtár oldala minden hiányos ellenőrzésnél elmondja, mi szokott az oka lenni, és hogyan javítható. Ahol egy feladat pótolja (trickplay, fejezetképek, könyvtárszkennelés), ott *Futtatás most* gombbal indítható.
+- **Szerverterhelés**: a fejlécben a szerver CPU-használata (az elmúlt percek kis görbéjével) és memóriahasználata; egy feladat ffmpeg / ffprobe folyamatai a saját CPU- és memóriahasználatukat is mutatják.
+- A könyvtár oldalán látszik az indexeltség alakulása az elmúlt 30 napban.
+- Beállítások: meddig őrizze a statisztikát (alapból 365 nap, 0 esetén mindent megtart), és egy gomb a törlésére.
+- API: `GET /IndexJelly/Stats?days=<n>` és `DELETE /IndexJelly/Stats`.
+
+#### Változott
+- Új elrendezés a StreamJelly 2 mintájára: tabletta alakú navigáció (*Áttekintés*, *Statisztika*, *Beállítások*). Az áttekintő nagy, fekvő kártyákon mutatja a futó feladatokat a feldolgozott elem háttérképével, alatta a könyvtárcsempéket.
+- Egy feladatra kattintva saját oldal nyílik: nagy fejlécben az elem a feladattal, a művelettel, az eltelt idővel és a terheléssel, alatta a szkennelt könyvtárak és minden más, amin a feladat dolgozik.
+- Egy könyvtárra kattintva a csempék alatti panel helyett saját oldal nyílik: fejléc az indexeltséggel és a *Könyvtár szkennelése* gombbal, az ellenőrzések kártyái a hiánylistával, tippek, a 30 napos görbe és az elemszámok. A *Vissza* gomb vagy az Esc visszavisz az áttekintőre.
+- Az *Újraszámolás* és az *Összes könyvtár szkennelése* a Könyvtárak címsorba került; a *Nemrég feldolgozva* és a *Könyvtári feladatok* lenyitható panelek.
+- A beállítások saját oldalra kerültek, minden beállítás alatt magyarázattal.
 
 ### [0.5.1] – 2026-11-24
 #### Javítva

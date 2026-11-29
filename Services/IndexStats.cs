@@ -20,7 +20,12 @@ namespace Jellyfin.Plugin.IndexJelly.Services;
 /// <summary>Counted state of one library.</summary>
 internal sealed class LibraryCounts
 {
+    public string? Name { get; set; }
+
     public int Items { get; set; }
+
+    /// <summary>Gets the items added per day (server local date), for the last 365 days.</summary>
+    public Dictionary<string, int> AddedByDay { get; } = new();
 
     public Dictionary<string, int> ItemTypes { get; } = new();
 
@@ -82,7 +87,8 @@ internal static class IndexStats
     /// <param name="busy">An indexing task or library scan is running: the counts are kept at most a minute old
     /// (longer only if a count itself is slow, so counting never takes more than about a fifth of the time).</param>
     /// <param name="lastIndexingFinishUtc">When the last indexing task finished; a count started before that is stale.</param>
-    public static void StartIfStale(ILibraryManager libraryManager, IMediaSourceManager mediaSourceManager, IServiceProvider services, ILogger logger, PluginConfiguration config, bool force, bool busy, DateTime? lastIndexingFinishUtc)
+    /// <param name="stats">Where a finished count is stored as the state of the day.</param>
+    public static void StartIfStale(ILibraryManager libraryManager, IMediaSourceManager mediaSourceManager, IServiceProvider services, StatsStore stats, ILogger logger, PluginConfiguration config, bool force, bool busy, DateTime? lastIndexingFinishUtc)
     {
         lock (_sync)
         {
@@ -129,6 +135,7 @@ internal static class IndexStats
                     {
                         _current = result;
                         _lastError = null;
+                        RecordDaily(stats, result, logger);
                     }
                 }
                 catch (Exception ex)
@@ -167,7 +174,7 @@ internal static class IndexStats
                 continue;
             }
 
-            var counts = new LibraryCounts();
+            var counts = new LibraryCounts { Name = folder.Name };
             var trickplayOn = config.CheckTrickplay && lookups.TrickplayAvailable && ReflectedLookups.GetBool(folder.LibraryOptions, "EnableTrickplayImageExtraction");
             var chaptersOn = config.CheckChapterImages && lookups.ChaptersAvailable && ReflectedLookups.GetBool(folder.LibraryOptions, "EnableChapterImageExtraction");
 
@@ -219,6 +226,12 @@ internal static class IndexStats
                     if (counts.LastAddedUtc is null || created > counts.LastAddedUtc)
                     {
                         counts.LastAddedUtc = created;
+                    }
+
+                    if (now - created < TimeSpan.FromDays(365))
+                    {
+                        var day = StatsStore.DayOf(created);
+                        counts.AddedByDay[day] = counts.AddedByDay.TryGetValue(day, out var a) ? a + 1 : 1;
                     }
                 }
 
@@ -304,6 +317,34 @@ internal static class IndexStats
         snapshot.DurationMs = sw.ElapsedMilliseconds;
         logger.LogInformation("IndexJelly: counted {Libraries} libraries in {Ms} ms ({Corrected} results corrected by re-reading the item)", snapshot.Libraries.Count, snapshot.DurationMs, snapshot.CorrectedOnReread);
         return snapshot;
+    }
+
+    /// <summary>Stores a finished count as the state of today in the statistics.</summary>
+    private static void RecordDaily(StatsStore stats, Snapshot snapshot, ILogger logger)
+    {
+        try
+        {
+            var record = new DailyRecord { Date = StatsStore.DayOf(snapshot.ComputedAtUtc), CountedUtc = snapshot.ComputedAtUtc };
+            foreach (var (id, counts) in snapshot.Libraries)
+            {
+                var lib = new DailyLibrary { Id = id, Name = counts.Name, Items = counts.Items };
+                foreach (var check in counts.Checks.Values)
+                {
+                    if (!check.Disabled && check.Applicable > 0)
+                    {
+                        lib.Checks[check.Key] = new[] { check.Done, check.Applicable };
+                    }
+                }
+
+                record.Libraries.Add(lib);
+            }
+
+            stats.RecordDaily(record);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "IndexJelly: could not store the daily statistics");
+        }
     }
 
     private static void Count(LibraryCounts counts, string key, BaseItem item, string kind, PluginConfiguration config, int limit, bool done)

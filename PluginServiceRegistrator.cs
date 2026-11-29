@@ -10,6 +10,7 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
 {
     public void RegisterServices(IServiceCollection serviceCollection, IServerApplicationHost applicationHost)
     {
+        serviceCollection.AddSingleton<StatsStore>();
         serviceCollection.AddSingleton<ActivityTracker>();
         serviceCollection.AddHostedService(sp => sp.GetRequiredService<ActivityTracker>());
     }

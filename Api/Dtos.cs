@@ -73,6 +73,9 @@ public class StatusResponse
     /// <summary>Gets or sets what is being processed right now (current items of the running jobs).</summary>
     public ActivityInfo Activity { get; set; } = new();
 
+    /// <summary>Gets or sets the load of the server (Linux only; null elsewhere).</summary>
+    public SystemLoadInfo? ServerLoad { get; set; }
+
     public List<LibraryStatus> Libraries { get; set; } = new();
 }
 
@@ -190,4 +193,75 @@ public class MissingItem
     public string? Path { get; set; }
 
     public DateTime? DateCreatedUtc { get; set; }
+}
+
+public class SystemLoadInfo
+{
+    /// <summary>Gets or sets the CPU usage in percent (null on the first measurement).</summary>
+    public double? CpuPercent { get; set; }
+
+    public long? MemoryUsedBytes { get; set; }
+
+    public long? MemoryTotalBytes { get; set; }
+
+    /// <summary>Gets or sets the 1-minute load average.</summary>
+    public double? LoadAverage { get; set; }
+
+    public int Cores { get; set; }
+}
+
+/// <summary>The state of all libraries on one day: the last count of that day.</summary>
+public class DailyRecord
+{
+    /// <summary>Gets or sets the day (server local date, yyyy-MM-dd).</summary>
+    public string Date { get; set; } = string.Empty;
+
+    public DateTime CountedUtc { get; set; }
+
+    public List<DailyLibrary> Libraries { get; set; } = new();
+}
+
+public class DailyLibrary
+{
+    public string? Id { get; set; }
+
+    public string? Name { get; set; }
+
+    public int Items { get; set; }
+
+    /// <summary>Gets or sets per check: [done, applicable]; checks that are switched off are left out.</summary>
+    public Dictionary<string, int[]> Checks { get; set; } = new();
+}
+
+/// <summary>One finished run of an indexing or library task.</summary>
+public class TaskRunRecord
+{
+    public string? Key { get; set; }
+
+    public string? Name { get; set; }
+
+    public DateTime StartUtc { get; set; }
+
+    public DateTime EndUtc { get; set; }
+
+    /// <summary>Gets or sets Completed, Failed, Cancelled or Aborted.</summary>
+    public string? Status { get; set; }
+
+    public string? Error { get; set; }
+}
+
+public class StatsResponse
+{
+    /// <summary>Gets or sets the period in days (0: everything kept).</summary>
+    public int Days { get; set; }
+
+    /// <summary>Gets or sets how many days the statistics are kept (0: forever).</summary>
+    public int KeepDays { get; set; }
+
+    public List<DailyRecord> Daily { get; set; } = new();
+
+    public List<TaskRunRecord> Tasks { get; set; } = new();
+
+    /// <summary>Gets or sets, per library id, the items added per day (from the last count; the last 365 days).</summary>
+    public Dictionary<string, Dictionary<string, int>> AddedByDay { get; set; } = new();
 }

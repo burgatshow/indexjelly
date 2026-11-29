@@ -22,6 +22,9 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>Gets or sets a value indicating whether chapter images are checked (one database lookup per video).</summary>
     public bool CheckChapterImages { get; set; } = true;
 
+    /// <summary>Gets or sets how many days the statistics (daily state, task runs) are kept; 0 keeps everything.</summary>
+    public int StatsDays { get; set; } = 365;
+
     /// <summary>Gets or sets the maximum number of missing items kept per library and check.</summary>
     public int MissingListLimit { get; set; } = 500;
 }

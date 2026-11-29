@@ -7,14 +7,17 @@
 <body>
 <div id="IndexJellyPage" data-role="page" class="page type-interior pluginConfigurationPage" data-title="IndexJelly">
 <style>
+/* IndexJelly – the SeeJelly look, as in StreamJelly 2: glass panels on a soft violet / cyan glow, the icon's gradient,
+   cyan accent, pill navigation, tvOS-style focus (lift and sheen). */
 #IndexJellyPage {
     --ij-text: #f2f5f7;
     --ij-muted: rgba(235,240,245,.64);
-    --ij-soft: rgba(235,240,245,.82);
+    --ij-dim: rgba(235,240,245,.40);
     --ij-faint: rgba(255,255,255,.07);
     --ij-line: rgba(255,255,255,.10);
     --ij-line-hi: rgba(255,255,255,.22);
-    --ij-surface: rgba(28,33,38,.58);
+    --ij-glass: rgba(28,33,38,.58);
+    --ij-glass-2: rgba(255,255,255,.045);
     --ij-accent: #3FE0F7;
     --ij-accent-ink: #061f33;
     --ij-gradient: linear-gradient(100deg, #8B3FF0 0%, #E57CF7 35%, #3FE0F7 70%, #1F7CF0 100%);
@@ -23,355 +26,352 @@
     --ij-done: #3fd68f;
     --ij-warn: #f0a24a;
     --ij-fail: #ff6b6b;
-    --ij-op: #3FE0F7;
-    --ij-brand: #3FE0F7;
-    --ij-bg: #101216;
 }
-#IndexJellyPage .ij { max-width: 1280px; margin: 0 auto; padding: 1.6em 1.6em 4em; color: var(--ij-text); font-variant-numeric: tabular-nums; }
+#IndexJellyPage .ij { position: relative; isolation: isolate; max-width: 1280px; margin: 0 auto; padding: 1.6em 1.6em 4em; color: var(--ij-text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
 #IndexJellyPage .ij * { box-sizing: border-box; }
+#IndexJellyPage .ij [hidden] { display: none !important; }
 #IndexJellyPage a { color: inherit; text-decoration: none; }
-#IndexJellyPage a:hover { color: var(--ij-brand); }
+#IndexJellyPage a:hover { color: var(--ij-accent); }
 
-/* ---------- top bar (as in StreamJelly) ---------- */
-#IndexJellyPage .ij-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1.2em 2.5em; margin-bottom: 2em; }
-#IndexJellyPage .ij-bar h1 { font-size: 1.9em; font-weight: 700; letter-spacing: -.02em; margin: 0; line-height: 1.1; }
-#IndexJellyPage .ij-brand { display: flex; align-items: center; gap: .85em; }
-#IndexJellyPage .ij-logo { width: 46px; height: 46px; flex: none; filter: drop-shadow(0 4px 12px rgba(46,196,196,.25)); }
-#IndexJellyPage .ij-btn { display: inline-flex; align-items: center; gap: .45em; }
-#IndexJellyPage .ij-btn svg { width: 15px; height: 15px; flex: none; }
-#IndexJellyPage .ij-sub { color: var(--ij-muted); font-size: .9em; margin-top: .35em; }
-#IndexJellyPage .ij-sub .busy { color: var(--ij-op); }
-#IndexJellyPage .ij-totals { display: flex; gap: 2.2em; margin-left: auto; }
-#IndexJellyPage .ij-total b { display: block; font-size: 1.6em; font-weight: 650; line-height: 1.1; }
-#IndexJellyPage .ij-total span { color: var(--ij-muted); font-size: .82em; }
+/* glow behind everything */
+#IndexJellyPage .ij-glow { position: absolute; inset: -2em 0 0; z-index: -1; pointer-events: none; overflow: hidden; border-radius: 0 0 40px 40px; }
+#IndexJellyPage .ij-glow::before { content: ""; position: absolute; inset: -20%;
+    background:
+        radial-gradient(38% 26% at 12% 4%, rgba(139,63,240,.38), transparent 70%),
+        radial-gradient(34% 24% at 92% 10%, rgba(63,224,247,.20), transparent 70%),
+        radial-gradient(40% 30% at 50% 60%, rgba(31,124,240,.18), transparent 70%);
+    animation: ij-drift 40s ease-in-out infinite alternate; }
+@keyframes ij-drift { to { transform: translate(3%, 2%) scale(1.06); } }
+
+/* glass surface used by panels, tiles and cards */
+#IndexJellyPage .ij-glass, #IndexJellyPage .ij-total, #IndexJellyPage .ij-session, #IndexJellyPage .ij-settings, #IndexJellyPage .ij-empty, #IndexJellyPage .ij-tile {
+    background: var(--ij-glass); border: 1px solid var(--ij-line);
+    backdrop-filter: blur(28px) saturate(1.5); -webkit-backdrop-filter: blur(28px) saturate(1.5);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 24px 60px rgba(0,0,0,.32); }
+
+/* ---------- page header ---------- */
+#IndexJellyPage .ij-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2em 2em; margin-bottom: 1.4em; }
+#IndexJellyPage .ij-brand { display: flex; align-items: center; gap: .55em; }
+#IndexJellyPage .ij-brand svg { width: 2.8em; height: 2.8em; flex: none; filter: drop-shadow(0 6px 18px rgba(63,224,247,.35)); }
+#IndexJellyPage .ij-bar h1 { margin: 0; font-size: 2.1em; line-height: 1.1; font-weight: 800; letter-spacing: -.035em; background: var(--ij-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#IndexJellyPage .ij-sub { color: var(--ij-muted); font-size: .85em; margin-top: .3em; }
+#IndexJellyPage .ij-sub .busy { color: var(--ij-accent); }
+#IndexJellyPage .ij-totals { display: flex; flex-wrap: wrap; gap: .6em; margin-left: auto; }
+#IndexJellyPage .ij-total { position: relative; overflow: hidden; min-width: 7.5em; padding: .6em 1.05em .65em; border-radius: 18px; }
+#IndexJellyPage .ij-total b { display: block; font-size: 1.45em; line-height: 1.15; font-weight: 750; letter-spacing: -.02em; }
+#IndexJellyPage .ij-total span { color: var(--ij-muted); font-size: .78em; }
 #IndexJellyPage .ij-total.done b { color: var(--ij-done); }
-#IndexJellyPage .ij-actions { display: flex; gap: .5em; flex-wrap: wrap; }
-#IndexJellyPage .ij-btn { background: none; border: 1px solid var(--ij-line); color: var(--ij-muted); border-radius: 8px; padding: .45em .8em; cursor: pointer; font: inherit; font-size: .85em; white-space: nowrap; }
-#IndexJellyPage .ij-btn:hover, #IndexJellyPage .ij-btn[aria-expanded="true"] { color: var(--ij-text); border-color: rgba(255,255,255,.25); }
-#IndexJellyPage .ij-btn:disabled { opacity: .5; cursor: default; }
-#IndexJellyPage .ij-pillbtn { background: rgba(255,255,255,.08); border: 0; color: var(--ij-text); border-radius: 999px; padding: .35em .9em; font: inherit; font-size: .8em; cursor: pointer; white-space: nowrap; }
-#IndexJellyPage .ij-pillbtn:hover { background: rgba(255,255,255,.16); }
-#IndexJellyPage .ij-pillbtn:disabled { opacity: .55; cursor: default; }
-#IndexJellyPage .ij-settings { display: none; flex-wrap: wrap; gap: 1em 1.6em; align-items: center; padding: 1em 1.2em; margin: -1em 0 2em; border: 1px solid var(--ij-line); border-radius: 10px; font-size: .9em; }
-#IndexJellyPage .ij-settings.open { display: flex; }
-#IndexJellyPage .ij-settings label { display: flex; gap: .45em; align-items: center; color: var(--ij-muted); }
-#IndexJellyPage .ij-settings input[type=number] { width: 4.6em; background: var(--ij-faint); border: 1px solid var(--ij-line); color: var(--ij-text); border-radius: 6px; padding: .3em .4em; font: inherit; }
-#IndexJellyPage .ij-save { margin-left: auto; background: var(--ij-brand); color: #fff; border: 0; border-radius: 6px; padding: .5em 1.1em; font: inherit; font-weight: 600; cursor: pointer; }
+#IndexJellyPage .ij-total.warn b { color: var(--ij-warn); }
+#IndexJellyPage .ij-total .ij-spark { position: absolute; left: 0; right: 0; bottom: 0; height: 38%; opacity: .35; pointer-events: none; }
+#IndexJellyPage .ij-total b, #IndexJellyPage .ij-total span { position: relative; z-index: 1; }
+#IndexJellyPage .ij-spark svg { width: 100%; height: 100%; display: block; }
 
+/* pill navigation */
+#IndexJellyPage .ij-nav { display: inline-flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; gap: .25em; padding: .3em; margin-bottom: 1.6em; border-radius: 999px; background: rgba(255,255,255,.07); border: 1px solid var(--ij-line); }
+#IndexJellyPage .ij-nav::-webkit-scrollbar { display: none; }
+#IndexJellyPage .ij-nav button { white-space: nowrap; flex: none; border: 0; background: none; color: var(--ij-muted); font: inherit; font-weight: 650; font-size: .92em; padding: .5em 1.2em; border-radius: 999px; cursor: pointer; transition: background .25s var(--ij-ease), color .25s var(--ij-ease); }
+#IndexJellyPage .ij-nav button:hover { color: var(--ij-text); background: rgba(255,255,255,.08); }
+#IndexJellyPage .ij-nav button[aria-selected="true"] { background: #fff; color: #000; }
+
+/* sections */
 #IndexJellyPage .ij-section { margin-bottom: 2.4em; }
-#IndexJellyPage .ij-section > h2 { font-size: 1.05em; font-weight: 650; margin: 0 0 .9em; color: var(--ij-soft); }
-#IndexJellyPage .ij-stack { display: grid; gap: 1.1em; }
+#IndexJellyPage .ij-section-head { display: flex; flex-wrap: wrap; align-items: center; gap: .6em 1em; margin: 0 0 1em; }
+#IndexJellyPage .ij-section-head h2 { margin: 0 auto 0 .1em; font-size: 1.3em; font-weight: 800; letter-spacing: -.025em; }
+#IndexJellyPage .ij-section-head h2 small { color: var(--ij-muted); font-size: .65em; font-weight: 600; margin-left: .5em; letter-spacing: 0; }
+#IndexJellyPage .ij-pillbtn { display: inline-flex; align-items: center; gap: .45em; border: 1px solid var(--ij-line); background: rgba(255,255,255,.08); color: var(--ij-text); font: inherit; font-weight: 650; font-size: .85em; padding: .5em 1.1em; border-radius: 999px; cursor: pointer; white-space: nowrap; transition: background .25s var(--ij-ease), color .25s var(--ij-ease); }
+#IndexJellyPage .ij-pillbtn:hover:not(:disabled) { background: #fff; color: #000; }
+#IndexJellyPage .ij-pillbtn:disabled { opacity: .55; cursor: default; }
+#IndexJellyPage .ij-pillbtn svg { width: 1.05em; height: 1.05em; flex: none; }
 
-/* ---------- cards ---------- */
-#IndexJellyPage .ij-panel { position: relative; border-radius: 16px; overflow: hidden; background: var(--ij-surface); border: 1px solid var(--ij-line); }
-#IndexJellyPage .ij-hero { position: relative; display: flex; gap: 1.4em; align-items: flex-end; padding: 1.6em 1.6em 1.3em; min-height: 150px; isolation: isolate; }
-#IndexJellyPage .ij-hero.short { min-height: 0; align-items: center; padding: 1.3em 1.6em; }
-#IndexJellyPage .ij-hero-bg { position: absolute; inset: 0; z-index: -1; background-size: cover; background-position: center 25%; opacity: .38; }
-#IndexJellyPage .ij-hero-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(16,18,22,.96) 0%, rgba(16,18,22,.75) 45%, rgba(16,18,22,.35) 100%), linear-gradient(0deg, rgba(16,18,22,1) 0%, rgba(16,18,22,0) 60%); }
-#IndexJellyPage .ij-poster { width: 92px; aspect-ratio: 2/3; border-radius: 8px; background: var(--ij-faint) center/cover; flex: none; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
-#IndexJellyPage .ij-poster.sq { aspect-ratio: 1; }
-#IndexJellyPage .ij-heading { min-width: 0; flex: 1; }
-#IndexJellyPage .ij-kicker { color: var(--ij-muted); font-size: .92em; margin-bottom: .15em; }
-#IndexJellyPage .ij-name { font-size: 1.55em; font-weight: 700; letter-spacing: -.01em; line-height: 1.15; margin: 0 0 .55em; overflow-wrap: anywhere; }
-#IndexJellyPage .ij-hero.short .ij-name { font-size: 1.2em; margin-bottom: .3em; }
-#IndexJellyPage .ij-chips { display: flex; flex-wrap: wrap; gap: .4em; }
-#IndexJellyPage .ij-chip { font-size: .8em; padding: .25em .65em; border-radius: 999px; background: rgba(255,255,255,.08); color: #d5d9de; white-space: nowrap; }
-#IndexJellyPage .ij-chip.op { color: var(--ij-op); background: rgba(0,164,220,.12); }
-#IndexJellyPage .ij-chip.new { color: var(--ij-done); background: rgba(63,214,143,.1); }
-#IndexJellyPage .ij-side { text-align: right; flex: none; align-self: flex-start; display: flex; flex-direction: column; align-items: flex-end; gap: .55em; }
-#IndexJellyPage .ij-big { font-size: 2.1em; font-weight: 700; line-height: 1; letter-spacing: -.02em; }
-#IndexJellyPage .ij-big.done { color: var(--ij-done); }
-#IndexJellyPage .ij-big-note { color: var(--ij-muted); font-size: .8em; margin-top: -.2em; }
-#IndexJellyPage .ij-pill { display: inline-block; font-weight: 700; font-size: .78em; padding: .22em .7em; border-radius: 999px; border: 1.5px solid currentColor; white-space: nowrap; background: none; font-family: inherit; }
-#IndexJellyPage .ij-pill.done { color: var(--ij-done); }
-#IndexJellyPage .ij-pill.run { color: var(--ij-op); }
-#IndexJellyPage .ij-pill.warn { color: var(--ij-warn); }
-#IndexJellyPage .ij-pill.fail { color: var(--ij-fail); }
-#IndexJellyPage .ij-pill.muted { color: var(--ij-muted); }
-#IndexJellyPage button.ij-pill { cursor: pointer; }
-#IndexJellyPage button.ij-pill:hover, #IndexJellyPage button.ij-pill[aria-expanded="true"] { background: rgba(255,178,63,.12); }
+/* ---------- shelf of job cards (landscape, backdrop image) ---------- */
+#IndexJellyPage .ij-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 1.3em; }
+#IndexJellyPage .ij-card { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 24px; overflow: hidden; cursor: pointer; color: var(--ij-text); text-align: left;
+    background: #15181d center / cover no-repeat; border: 1px solid var(--ij-line);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 18px 44px rgba(0,0,0,.35);
+    transition: transform .35s var(--ij-ease), box-shadow .35s var(--ij-ease), border-color .35s var(--ij-ease); }
+#IndexJellyPage .ij-card::before { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(8,10,13,.95) 0%, rgba(8,10,13,.55) 45%, rgba(8,10,13,.05) 75%); }
+#IndexJellyPage .ij-card::after, #IndexJellyPage .ij-tile::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .35s var(--ij-ease);
+    background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.14) 48%, transparent 66%); }
+#IndexJellyPage .ij-card:hover, #IndexJellyPage .ij-card:focus-visible, #IndexJellyPage .ij-tile:hover, #IndexJellyPage .ij-tile:focus-visible {
+    transform: translateY(-4px) scale(1.015); border-color: var(--ij-line-hi); box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 30px 70px rgba(0,0,0,.5); }
+#IndexJellyPage .ij-card:hover::after, #IndexJellyPage .ij-card:focus-visible::after, #IndexJellyPage .ij-tile:hover::after, #IndexJellyPage .ij-tile:focus-visible::after { opacity: 1; }
+#IndexJellyPage .ij-noimg { background-image: radial-gradient(70% 90% at 20% 10%, rgba(139,63,240,.55), transparent 70%), radial-gradient(60% 80% at 90% 30%, rgba(63,224,247,.3), transparent 70%); }
+#IndexJellyPage .ij-card-top { position: absolute; top: .9em; left: .9em; right: .9em; display: flex; justify-content: space-between; align-items: center; gap: .5em; }
+#IndexJellyPage .ij-card-body { position: absolute; left: 1.1em; right: 1.1em; bottom: .95em; }
+#IndexJellyPage .ij-card-sub { color: var(--ij-muted); font-size: .8em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#IndexJellyPage .ij-card-title { font-size: 1.2em; font-weight: 750; letter-spacing: -.02em; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#IndexJellyPage .ij-card-op { font-size: .82em; color: var(--ij-accent); margin-top: .2em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#IndexJellyPage .ij-card-time { display: flex; justify-content: space-between; font-size: .72em; color: var(--ij-muted); margin-top: .35em; }
+#IndexJellyPage .ij-card .ij-track { margin-top: .6em; height: 4px; }
+#IndexJellyPage .ij-tag { font-size: .72em; font-weight: 700; padding: .25em .7em; border-radius: 999px; background: rgba(0,0,0,.5); color: var(--ij-text); border: 1px solid var(--ij-line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); white-space: nowrap; }
+
+/* badges and labels */
+#IndexJellyPage .ij-badge { display: inline-block; font-size: .74em; font-weight: 750; padding: .28em .8em; border-radius: 999px; white-space: nowrap; border: 0; font-family: inherit;
+    background: color-mix(in srgb, currentColor 18%, rgba(0,0,0,.45)); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 50%, transparent);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+#IndexJellyPage .b-run { color: var(--ij-accent); }
+#IndexJellyPage .b-done { color: var(--ij-done); }
+#IndexJellyPage .b-warn { color: var(--ij-warn); }
+#IndexJellyPage .b-fail { color: var(--ij-fail); }
+#IndexJellyPage .b-muted { color: var(--ij-muted); }
+#IndexJellyPage button.ij-badge { cursor: pointer; }
+#IndexJellyPage button.ij-badge:hover, #IndexJellyPage button.ij-badge[aria-expanded="true"] { background: var(--ij-warn); color: #2a1600; box-shadow: none; }
 
 /* progress */
-#IndexJellyPage .ij-time { display: flex; align-items: center; gap: .9em; padding: 0 1.6em 1.2em; font-size: .82em; color: var(--ij-muted); }
-#IndexJellyPage .ij-track { position: relative; flex: 1; height: 4px; border-radius: 4px; background: rgba(255,255,255,.1); overflow: hidden; }
-#IndexJellyPage .ij-track b { position: absolute; inset: 0 auto 0 0; background: var(--ij-brand); border-radius: 4px; transition: width .4s ease; }
+#IndexJellyPage .ij-track { position: relative; height: 5px; border-radius: 5px; background: rgba(255,255,255,.14); overflow: hidden; }
+#IndexJellyPage .ij-track b { position: absolute; inset: 0 auto 0 0; border-radius: 5px; background: var(--ij-gradient); background-size: 100vw 100%; transition: width .4s ease; }
 #IndexJellyPage .ij-track.done b { background: var(--ij-done); }
-#IndexJellyPage .ij-track.live b { background-image: linear-gradient(90deg, rgba(255,255,255,0) 0, rgba(255,255,255,.35) 50%, rgba(255,255,255,0) 100%); background-size: 200% 100%; animation: ij-shine 1.6s linear infinite; }
+#IndexJellyPage .ij-track.live b { background-image: linear-gradient(90deg, rgba(255,255,255,0) 0, rgba(255,255,255,.45) 50%, rgba(255,255,255,0) 100%), var(--ij-gradient);
+    background-size: 200% 100%, 100vw 100%; background-repeat: no-repeat, no-repeat; animation: ij-shine 1.6s linear infinite; }
 #IndexJellyPage .ij-track.indet b { width: 30% !important; animation: ij-indet 1.4s ease-in-out infinite; }
-@keyframes ij-shine { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes ij-shine { from { background-position: 200% 0, 0 0; } to { background-position: -200% 0, 0 0; } }
 @keyframes ij-indet { from { left: -30%; } to { left: 100%; } }
-@media (prefers-reduced-motion: reduce) { #IndexJellyPage .ij-track.live b, #IndexJellyPage .ij-track.indet b { animation: none; } }
 
-/* compact item cards */
-#IndexJellyPage .ij-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: .7em; padding: 0 1.6em 1.4em; }
-#IndexJellyPage .ij-cards-head { padding: .2em 1.6em .7em; color: var(--ij-muted); font-size: .8em; }
-#IndexJellyPage .ij-card { display: flex; gap: .85em; padding: .7em; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid var(--ij-faint); min-width: 0; }
-#IndexJellyPage .ij-card:hover { border-color: rgba(255,255,255,.18); background: rgba(255,255,255,.05); }
-#IndexJellyPage .ij-cover { width: 46px; aspect-ratio: 2/3; flex: none; border-radius: 6px; background: var(--ij-faint) center/cover; box-shadow: 0 4px 14px rgba(0,0,0,.35); }
-#IndexJellyPage .ij-cover.sq { aspect-ratio: 1; align-self: flex-start; }
-#IndexJellyPage .ij-card-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-#IndexJellyPage .ij-card-top { display: flex; gap: .6em; align-items: flex-start; }
-#IndexJellyPage .ij-card-top > div { flex: 1; min-width: 0; }
-#IndexJellyPage .ij-card-title { font-weight: 650; font-size: .95em; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-#IndexJellyPage .ij-card-sub { color: var(--ij-muted); font-size: .8em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: .1em; }
-#IndexJellyPage .ij-card-op { color: var(--ij-op); font-size: .8em; margin-top: auto; padding-top: .45em; display: flex; justify-content: space-between; gap: .6em; }
-#IndexJellyPage .ij-card-op span:last-child { color: var(--ij-muted); white-space: nowrap; }
-#IndexJellyPage .ij-card .ij-track { flex: none; height: 3px; margin-top: .4em; }
-#IndexJellyPage .ij-card .ij-pill { font-size: .68em; }
-#IndexJellyPage .ij-more { padding: 0 1.6em 1.2em; color: var(--ij-muted); font-size: .8em; margin-top: -.6em; }
+/* empty / idle / error */
+#IndexJellyPage .ij-empty { text-align: center; padding: 3em 1.5em; border-radius: 28px; color: var(--ij-muted); }
+#IndexJellyPage .ij-empty > svg { width: 5.5em; height: 5.5em; display: block; margin: 0 auto 1em; filter: drop-shadow(0 10px 26px rgba(63,224,247,.35)); animation: ij-bob 6s ease-in-out infinite; }
+@keyframes ij-bob { 50% { transform: translateY(-8px); } }
+#IndexJellyPage .ij-empty b { display: block; color: var(--ij-text); font-size: 1.3em; letter-spacing: -.02em; margin-bottom: .3em; }
+#IndexJellyPage .ij-empty .ij-pillbtn { margin-top: 1.2em; }
+#IndexJellyPage .ij-error { padding: 1em 1.2em; border-radius: 20px; background: rgba(255,111,97,.12); border: 1px solid rgba(255,111,97,.35); color: #ffb3aa; margin-bottom: 1.5em; }
+#IndexJellyPage .ij-warnbox { padding: .9em 1.2em; border-radius: 20px; background: rgba(240,162,74,.12); border: 1px solid rgba(240,162,74,.4); color: #ffd08a; margin-bottom: 1.5em; font-size: .9em; }
 
-/* idle */
-#IndexJellyPage .ij-idle { display: flex; align-items: center; gap: 1.2em; padding: 1.2em 1.6em; }
-#IndexJellyPage .ij-idle-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ij-done); box-shadow: 0 0 0 5px rgba(63,214,143,.12); flex: none; }
-#IndexJellyPage .ij-idle b { display: block; font-size: 1.05em; }
-#IndexJellyPage .ij-idle span { color: var(--ij-muted); font-size: .86em; }
-#IndexJellyPage .ij-idle .ij-pillbtn { margin-left: auto; }
-
-/* scanned libraries inside the scan job */
-#IndexJellyPage .ij-scanlist { padding: 0 1.6em 1.2em; display: grid; gap: .55em; }
-#IndexJellyPage .ij-scanrow { display: grid; grid-template-columns: minmax(7em, 14em) 1fr 4em; gap: .9em; align-items: center; font-size: .86em; }
-#IndexJellyPage .ij-scanrow .p { text-align: right; color: var(--ij-muted); }
-
-/* folded parts */
-#IndexJellyPage details.ij-more-d { border-top: 1px solid var(--ij-line); }
-#IndexJellyPage .ij-panel > details.ij-more-d:first-child { border-top: 0; }
-#IndexJellyPage details.ij-more-d > summary { list-style: none; cursor: pointer; padding: .85em 1.6em; color: var(--ij-muted); font-size: .88em; user-select: none; }
-#IndexJellyPage details.ij-more-d > summary::-webkit-details-marker { display: none; }
-#IndexJellyPage details.ij-more-d > summary::before { content: "▸"; display: inline-block; width: 1.1em; transition: transform .15s; }
-#IndexJellyPage details.ij-more-d[open] > summary::before { transform: rotate(90deg); }
-#IndexJellyPage details.ij-more-d > summary:hover { color: var(--ij-text); }
-#IndexJellyPage .ij-task { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 1em; align-items: center; padding: .6em 1.6em; border-top: 1px solid var(--ij-faint); font-size: .9em; }
-#IndexJellyPage .ij-task .when { color: var(--ij-muted); font-size: .9em; text-align: right; }
-#IndexJellyPage details.ij-more-d .ij-cards { padding-top: .2em; }
-
-/* ---------- libraries: overview tiles ---------- */
-#IndexJellyPage .ij-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: .9em; margin-bottom: 1.1em; }
-#IndexJellyPage .ij-tile { position: relative; display: flex; flex-direction: column; gap: .9em; min-height: 168px; padding: 1.1em 1.2em 1em; border-radius: 16px; border: 1px solid var(--ij-line); background: var(--ij-surface); color: inherit; font: inherit; text-align: left; cursor: pointer; overflow: hidden; isolation: isolate; transition: border-color .15s, transform .15s; }
-#IndexJellyPage .ij-tile:hover { border-color: rgba(255,255,255,.22); transform: translateY(-1px); }
-#IndexJellyPage .ij-tile.sel { border-color: var(--ij-brand); box-shadow: 0 0 0 1px var(--ij-brand), 0 10px 30px rgba(0,164,220,.12); }
-#IndexJellyPage .ij-tile-bg { position: absolute; inset: 0; z-index: -1; background-size: cover; background-position: center; opacity: .32; transition: opacity .2s; }
-#IndexJellyPage .ij-tile:hover .ij-tile-bg, #IndexJellyPage .ij-tile.sel .ij-tile-bg { opacity: .45; }
-#IndexJellyPage .ij-tile-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(16,18,22,.35) 0%, rgba(16,18,22,.92) 75%); }
+/* ---------- library tiles ---------- */
+#IndexJellyPage .ij-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 1.1em; }
+#IndexJellyPage .ij-tile { position: relative; display: flex; flex-direction: column; gap: .9em; min-height: 180px; padding: 1.15em 1.25em 1.05em; border-radius: 24px; color: inherit; font: inherit; text-align: left; cursor: pointer; overflow: hidden; isolation: isolate;
+    transition: transform .35s var(--ij-ease), box-shadow .35s var(--ij-ease), border-color .35s var(--ij-ease); }
+#IndexJellyPage .ij-tile-bg { position: absolute; inset: 0; z-index: -1; background-size: cover; background-position: center; opacity: .42; transition: opacity .3s; }
+#IndexJellyPage .ij-tile:hover .ij-tile-bg { opacity: .55; }
+#IndexJellyPage .ij-tile-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(16,18,22,.3) 0%, rgba(16,18,22,.92) 75%); }
 #IndexJellyPage .ij-tile-top { display: flex; justify-content: space-between; align-items: flex-start; gap: .8em; }
-#IndexJellyPage .ij-tile-kicker { color: var(--ij-muted); font-size: .8em; }
-#IndexJellyPage .ij-tile-name { font-size: 1.15em; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
-#IndexJellyPage .ij-tile-pct { font-size: 1.9em; font-weight: 700; letter-spacing: -.02em; line-height: 1; }
+#IndexJellyPage .ij-kicker { color: var(--ij-muted); font-size: .8em; }
+#IndexJellyPage .ij-tile-name { font-size: 1.2em; font-weight: 750; letter-spacing: -.02em; line-height: 1.2; overflow-wrap: anywhere; }
+#IndexJellyPage .ij-tile-pct { font-size: 1.95em; font-weight: 800; letter-spacing: -.035em; line-height: 1; }
 #IndexJellyPage .ij-tile-pct.done { color: var(--ij-done); }
 #IndexJellyPage .ij-tile-foot { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: .8em; }
 #IndexJellyPage .ij-tile-sum { font-size: .8em; color: var(--ij-muted); }
 #IndexJellyPage .ij-tile-sum b { font-weight: 650; }
 #IndexJellyPage .ij-tile-sum .warn { color: var(--ij-warn); }
 #IndexJellyPage .ij-tile-sum .done { color: var(--ij-done); }
-/* one small bar per check, like an equalizer */
+#IndexJellyPage .ij-tile-sum .run { color: var(--ij-accent); }
 #IndexJellyPage .ij-eq { display: flex; gap: 4px; align-items: flex-end; height: 30px; }
-#IndexJellyPage .ij-eq i { position: relative; width: 7px; height: 100%; border-radius: 3px; background: rgba(255,255,255,.1); overflow: hidden; }
-#IndexJellyPage .ij-eq i b { position: absolute; inset: auto 0 0 0; border-radius: 3px; background: var(--ij-brand); }
+#IndexJellyPage .ij-eq i { position: relative; width: 7px; height: 100%; border-radius: 3px; background: rgba(255,255,255,.12); overflow: hidden; }
+#IndexJellyPage .ij-eq i b { position: absolute; inset: auto 0 0 0; border-radius: 3px; background: linear-gradient(0deg, #8B3FF0, #3FE0F7); }
 #IndexJellyPage .ij-eq i.done b { background: var(--ij-done); }
-#IndexJellyPage .ij-tile-scan { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; }
+#IndexJellyPage .ij-tile-scan { position: absolute; left: 0; right: 0; bottom: 0; }
 #IndexJellyPage .ij-tile-scan .ij-track { height: 3px; border-radius: 0; }
 
-/* ---------- libraries: detail of the selected one ---------- */
-#IndexJellyPage .ij-detail-head { display: flex; flex-wrap: wrap; align-items: center; gap: .8em 1.4em; padding: 1.3em 1.6em; border-bottom: 1px solid var(--ij-line); }
-#IndexJellyPage .ij-detail-head h3 { margin: 0; font-size: 1.3em; font-weight: 700; }
-#IndexJellyPage .ij-detail-head .ij-chips { flex: 1; }
-#IndexJellyPage .ij-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: .8em; padding: 1.2em 1.6em 1.4em; }
-#IndexJellyPage .ij-check { display: flex; flex-direction: column; gap: .7em; padding: 1em 1.05em .95em; border-radius: 14px; background: rgba(255,255,255,.03); border: 1px solid var(--ij-faint); transition: border-color .15s, background .15s; }
-#IndexJellyPage .ij-check.sel { border-color: var(--ij-warn); background: rgba(255,178,63,.05); }
-#IndexJellyPage .ij-check.off { opacity: .5; }
+/* ---------- detail page (library or job) ---------- */
+#IndexJellyPage .ij-back { display: inline-flex; align-items: center; gap: .4em; margin-bottom: 1em; padding: .5em 1.1em .5em .8em; border-radius: 999px; border: 1px solid var(--ij-line); background: rgba(255,255,255,.08); color: var(--ij-text); font: inherit; font-weight: 650; font-size: .9em; cursor: pointer; transition: background .25s var(--ij-ease), color .25s var(--ij-ease); }
+#IndexJellyPage .ij-back:hover { background: #fff; color: #000; }
+#IndexJellyPage .ij-back svg { width: 1.1em; height: 1.1em; }
+#IndexJellyPage .ij-session { position: relative; border-radius: 30px; overflow: hidden; }
+#IndexJellyPage .ij-session.just-opened { animation: ij-open .3s var(--ij-ease); }
+@keyframes ij-open { from { opacity: 0; transform: translateY(10px) scale(.99); } to { opacity: 1; transform: none; } }
+#IndexJellyPage .ij-hero { position: relative; display: flex; flex-wrap: wrap; gap: 1.4em; align-items: flex-end; padding: 2em 1.8em 1.4em; min-height: 240px; isolation: isolate; }
+#IndexJellyPage .ij-hero-bg { position: absolute; inset: 0; z-index: -1; background-size: cover; background-position: center 25%; opacity: .6; }
+#IndexJellyPage .ij-hero-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(14,16,20,.94) 0%, rgba(14,16,20,.6) 50%, rgba(14,16,20,.2) 100%), linear-gradient(0deg, rgba(24,28,33,1) 0%, rgba(24,28,33,0) 70%); }
+#IndexJellyPage .ij-poster { width: 110px; aspect-ratio: 2/3; border-radius: 16px; background: var(--ij-faint) center/cover; flex: none; box-shadow: 0 16px 38px rgba(0,0,0,.55); }
+#IndexJellyPage .ij-poster.sq { aspect-ratio: 1; }
+#IndexJellyPage .ij-heading { min-width: 0; flex: 1 1 280px; }
+#IndexJellyPage .ij-series { color: var(--ij-muted); font-size: .95em; margin-bottom: .2em; }
+#IndexJellyPage .ij-name { font-size: 2em; font-weight: 800; letter-spacing: -.035em; line-height: 1.1; margin: 0 0 .5em; overflow-wrap: anywhere; }
+#IndexJellyPage .ij-chips { display: flex; flex-wrap: wrap; gap: .4em; align-items: center; }
+#IndexJellyPage .ij-chip { font-size: .8em; padding: .28em .75em; border-radius: 999px; background: rgba(255,255,255,.10); border: 1px solid var(--ij-line); white-space: nowrap; }
+#IndexJellyPage .ij-chip.op { color: var(--ij-accent); background: rgba(63,224,247,.10); border-color: rgba(63,224,247,.30); }
+#IndexJellyPage .ij-chip.new { color: var(--ij-done); background: rgba(63,214,143,.10); border-color: rgba(63,214,143,.30); }
+#IndexJellyPage .ij-hero-side { display: flex; flex-direction: column; align-items: flex-end; gap: .7em; flex: none; margin-left: auto; text-align: right; }
+#IndexJellyPage .ij-big { font-size: 2.6em; font-weight: 800; line-height: 1; letter-spacing: -.04em; }
+#IndexJellyPage .ij-big.done { color: var(--ij-done); }
+#IndexJellyPage .ij-big-note { color: var(--ij-muted); font-size: .8em; }
+#IndexJellyPage .ij-time { display: flex; align-items: center; gap: .9em; padding: 0 1.8em 1.4em; font-size: .82em; color: var(--ij-muted); }
+#IndexJellyPage .ij-time .ij-track { flex: 1; }
+#IndexJellyPage .ij-body { display: grid; gap: 1em; padding: 0 1.8em 1.6em; }
+#IndexJellyPage .ij-panel { border-radius: 24px; background: var(--ij-glass-2); border: 1px solid var(--ij-line); box-shadow: inset 0 1px 0 rgba(255,255,255,.05); padding: 1.15em 1.4em 1.25em; min-width: 0; }
+#IndexJellyPage .ij-panel > h3 { display: flex; align-items: baseline; gap: .6em; font-size: 1.08em; font-weight: 750; letter-spacing: -.01em; margin: 0 0 .8em; }
+#IndexJellyPage .ij-panel > h3 small { color: var(--ij-muted); font-weight: 500; font-size: .82em; }
+#IndexJellyPage .ij-note { color: var(--ij-muted); font-size: .82em; padding: .3em .1em; }
+
+/* checks of a library */
+#IndexJellyPage .ij-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: .75em; }
+#IndexJellyPage .ij-check { position: relative; display: flex; flex-direction: column; gap: .7em; padding: 1em 1.05em .95em; border-radius: 20px; background: rgba(255,255,255,.04); border: 1px solid var(--ij-line); transition: border-color .2s, background .2s; }
+#IndexJellyPage .ij-check.sel { border-color: rgba(240,162,74,.6); background: rgba(240,162,74,.08); }
+#IndexJellyPage .ij-check.off { opacity: .55; }
 #IndexJellyPage .ij-check-top { display: flex; gap: .8em; align-items: center; justify-content: space-between; }
-#IndexJellyPage .ij-ico { width: 36px; height: 36px; flex: none; border-radius: 10px; display: grid; place-items: center; background: rgba(0,164,220,.12); color: var(--ij-op); }
-#IndexJellyPage .ij-check.complete .ij-ico { background: rgba(63,214,143,.12); color: var(--ij-done); }
-#IndexJellyPage .ij-check.off .ij-ico { background: rgba(255,255,255,.06); color: var(--ij-muted); }
-#IndexJellyPage .ij-ico svg { width: 19px; height: 19px; }
-#IndexJellyPage .ij-check-name { min-width: 0; margin-top: -.15em; }
+#IndexJellyPage .ij-ico { width: 2.4em; height: 2.4em; flex: none; border-radius: 14px; display: grid; place-items: center; color: var(--ij-accent); background: rgba(63,224,247,.12); box-shadow: inset 0 0 0 1px rgba(63,224,247,.3); }
+#IndexJellyPage .ij-ico svg { width: 1.25em; height: 1.25em; }
+#IndexJellyPage .complete .ij-ico { color: var(--ij-done); background: rgba(63,214,143,.12); box-shadow: inset 0 0 0 1px rgba(63,214,143,.35); }
+#IndexJellyPage .off .ij-ico { color: var(--ij-muted); background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px var(--ij-line); }
 #IndexJellyPage .ij-check-name b { display: block; font-weight: 650; font-size: .95em; line-height: 1.25; }
 #IndexJellyPage .ij-check-name span { color: var(--ij-muted); font-size: .76em; }
-#IndexJellyPage .ij-check-pct { font-size: 1.55em; font-weight: 700; letter-spacing: -.01em; line-height: 1.1; white-space: nowrap; }
-#IndexJellyPage .ij-check.complete .ij-check-pct { color: var(--ij-done); }
-#IndexJellyPage .ij-check .ij-track { flex: none; }
+#IndexJellyPage .ij-check-pct { font-size: 1.55em; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; white-space: nowrap; }
+#IndexJellyPage .complete .ij-check-pct { color: var(--ij-done); }
 #IndexJellyPage .ij-check-foot { display: flex; justify-content: space-between; align-items: center; gap: .6em; font-size: .8em; color: var(--ij-muted); min-height: 1.9em; }
-#IndexJellyPage .ij-check-foot .ij-pill { font-size: .92em; }
 
-/* missing list of the selected check */
-#IndexJellyPage .ij-missing { margin: 0 1.6em 1.6em; border-radius: 14px; border: 1px solid rgba(255,178,63,.35); background: rgba(0,0,0,.18); overflow: hidden; }
-#IndexJellyPage .ij-missing-head { display: flex; align-items: center; gap: .8em; padding: .9em 1.1em; border-bottom: 1px solid var(--ij-faint); }
-#IndexJellyPage .ij-missing-head .ij-ico { width: 30px; height: 30px; border-radius: 8px; background: rgba(255,178,63,.12); color: var(--ij-warn); }
-#IndexJellyPage .ij-missing-head .ij-ico svg { width: 16px; height: 16px; }
+/* missing list */
+#IndexJellyPage .ij-missing { margin-top: 1em; border-radius: 20px; border: 1px solid rgba(240,162,74,.4); background: rgba(10,12,15,.45); overflow: hidden; }
+#IndexJellyPage .ij-missing-head { display: flex; align-items: center; gap: .8em; padding: .85em 1.1em; border-bottom: 1px solid var(--ij-faint); }
+#IndexJellyPage .ij-missing-head .ij-ico { width: 2em; height: 2em; border-radius: 10px; color: var(--ij-warn); background: rgba(240,162,74,.12); box-shadow: inset 0 0 0 1px rgba(240,162,74,.35); }
+#IndexJellyPage .ij-missing-head .ij-ico svg { width: 1em; height: 1em; }
 #IndexJellyPage .ij-missing-head b { flex: 1; font-weight: 650; }
 #IndexJellyPage .ij-missing-head b span { color: var(--ij-muted); font-weight: 400; font-size: .85em; margin-left: .4em; }
-#IndexJellyPage .ij-x { background: none; border: 0; color: var(--ij-muted); width: 30px; height: 30px; border-radius: 8px; cursor: pointer; font-size: 1.2em; line-height: 1; }
-#IndexJellyPage .ij-x:hover { background: rgba(255,255,255,.08); color: var(--ij-text); }
+#IndexJellyPage .ij-x { background: none; border: 0; color: var(--ij-muted); width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 1.2em; line-height: 1; }
+#IndexJellyPage .ij-x:hover { background: #fff; color: #000; }
 #IndexJellyPage .ij-mlist { max-height: 460px; overflow: auto; }
 #IndexJellyPage .ij-mrow { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: .9em; align-items: center; padding: .5em 1.1em; border-bottom: 1px solid var(--ij-faint); }
 #IndexJellyPage .ij-mrow:last-child { border-bottom: 0; }
 #IndexJellyPage .ij-mrow:hover { background: rgba(255,255,255,.03); }
-#IndexJellyPage .ij-mrow i { width: 30px; aspect-ratio: 2/3; border-radius: 4px; background: var(--ij-faint) center/cover; }
+#IndexJellyPage .ij-mrow i { width: 30px; aspect-ratio: 2/3; border-radius: 6px; background: var(--ij-faint) center/cover; }
 #IndexJellyPage .ij-mrow .t { font-size: .9em; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #IndexJellyPage .ij-mrow .s { color: var(--ij-muted); font-size: .78em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #IndexJellyPage .ij-mrow .s.path { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .72em; opacity: .8; }
 #IndexJellyPage .ij-mrow .when { color: var(--ij-muted); font-size: .78em; white-space: nowrap; }
-#IndexJellyPage .ij-note { color: var(--ij-muted); font-size: .8em; padding: .7em 1.1em; }
-#IndexJellyPage .ij-lib-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); border-top: 1px solid var(--ij-line); }
-#IndexJellyPage .ij-stat { padding: .9em 1.6em; border-right: 1px solid var(--ij-faint); }
+#IndexJellyPage .ij-missing .ij-note { padding: .7em 1.1em; }
+
+/* small item cards (job detail, recent) */
+#IndexJellyPage .ij-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: .65em; }
+#IndexJellyPage .ij-item { display: flex; gap: .85em; padding: .7em; border-radius: 18px; background: rgba(255,255,255,.04); border: 1px solid var(--ij-line); min-width: 0; }
+#IndexJellyPage .ij-cover { width: 44px; aspect-ratio: 2/3; flex: none; border-radius: 10px; background: var(--ij-faint) center/cover; box-shadow: 0 4px 14px rgba(0,0,0,.35); }
+#IndexJellyPage .ij-cover.sq { aspect-ratio: 1; align-self: flex-start; }
+#IndexJellyPage .ij-item-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+#IndexJellyPage .ij-item-top { display: flex; gap: .6em; align-items: flex-start; }
+#IndexJellyPage .ij-item-top > div { flex: 1; min-width: 0; }
+#IndexJellyPage .ij-item-title { font-weight: 650; font-size: .93em; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#IndexJellyPage .ij-item-sub { color: var(--ij-muted); font-size: .78em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: .1em; }
+#IndexJellyPage .ij-item-op { color: var(--ij-accent); font-size: .78em; margin-top: auto; padding-top: .45em; display: flex; justify-content: space-between; gap: .6em; }
+#IndexJellyPage .ij-item-op span:last-child { color: var(--ij-muted); white-space: nowrap; }
+#IndexJellyPage .ij-item .ij-track { height: 3px; margin-top: .4em; }
+#IndexJellyPage .ij-item .ij-badge { font-size: .66em; }
+#IndexJellyPage .ij-scanlist { display: grid; gap: .55em; }
+#IndexJellyPage .ij-scanrow { display: grid; grid-template-columns: minmax(7em, 14em) 1fr 4em; gap: .9em; align-items: center; font-size: .86em; }
+#IndexJellyPage .ij-scanrow .p { text-align: right; color: var(--ij-muted); }
+
+/* tips */
+#IndexJellyPage .ij-tips { display: grid; gap: .6em; }
+#IndexJellyPage .ij-tip { display: grid; grid-template-columns: 2.2em minmax(0, 1fr) auto; gap: .9em; align-items: start; padding: .9em 1.1em; border-radius: 18px; background: rgba(63,224,247,.08); border: 1px solid rgba(63,224,247,.28); }
+#IndexJellyPage .ij-tip-ic { width: 2.2em; height: 2.2em; border-radius: 50%; background: var(--ij-accent); color: var(--ij-accent-ink); display: grid; place-items: center; font-weight: 800; }
+#IndexJellyPage .ij-tip b { display: block; margin-bottom: .15em; }
+#IndexJellyPage .ij-tip span { color: #d3d8de; font-size: .92em; }
+#IndexJellyPage .ij-tip .ij-pillbtn { align-self: center; }
+
+/* history rows (tasks, recent) */
+#IndexJellyPage details.ij-fold { border-radius: 24px; margin-bottom: 1em; overflow: hidden; }
+#IndexJellyPage details.ij-fold > summary { list-style: none; cursor: pointer; padding: 1em 1.4em; font-weight: 700; user-select: none; display: flex; align-items: center; gap: .6em; }
+#IndexJellyPage details.ij-fold > summary::-webkit-details-marker { display: none; }
+#IndexJellyPage details.ij-fold > summary::before { content: "▸"; display: inline-block; width: 1em; color: var(--ij-muted); transition: transform .15s; }
+#IndexJellyPage details.ij-fold[open] > summary::before { transform: rotate(90deg); }
+#IndexJellyPage details.ij-fold > summary small { color: var(--ij-muted); font-weight: 500; }
+#IndexJellyPage details.ij-fold > .ij-fold-body { padding: 0 1.4em 1.3em; }
+#IndexJellyPage .ij-task { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 1em; align-items: center; padding: .65em 0; border-top: 1px solid var(--ij-faint); font-size: .9em; }
+#IndexJellyPage .ij-task:first-child { border-top: 0; }
+#IndexJellyPage .ij-task .when { color: var(--ij-muted); font-size: .9em; text-align: right; }
+
+/* stats row (library detail) */
+#IndexJellyPage .ij-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); border-top: 1px solid var(--ij-line); }
+#IndexJellyPage .ij-stat { padding: .9em 1.8em; border-right: 1px solid var(--ij-faint); }
 #IndexJellyPage .ij-stat:last-child { border-right: 0; }
-#IndexJellyPage .ij-stat b { display: block; font-size: 1.2em; font-weight: 650; }
+#IndexJellyPage .ij-stat b { display: block; font-size: 1.25em; font-weight: 750; letter-spacing: -.02em; }
 #IndexJellyPage .ij-stat span { font-size: .78em; color: var(--ij-muted); }
 #IndexJellyPage .ij-stat.new b { color: var(--ij-done); }
-#IndexJellyPage .ij-placeholder { padding: 1.2em 1.6em 1.4em; color: var(--ij-muted); font-size: .9em; }
 
-#IndexJellyPage .ij-empty { text-align: center; padding: 5em 1em; color: var(--ij-muted); }
-#IndexJellyPage .ij-empty b { display: block; color: var(--ij-text); font-size: 1.2em; margin-bottom: .4em; }
-#IndexJellyPage .ij-error { padding: 1em 1.2em; border-radius: 10px; background: rgba(255,111,97,.12); color: #ffb3aa; margin-bottom: 1.5em; }
-#IndexJellyPage .ij-warn { padding: .8em 1.2em; border-radius: 10px; background: rgba(255,178,63,.1); color: #ffd08a; margin-bottom: 1.5em; font-size: .88em; }
-#IndexJellyPage button:focus-visible, #IndexJellyPage summary:focus-visible, #IndexJellyPage input:focus-visible, #IndexJellyPage a:focus-visible { outline: 2px solid var(--ij-brand); outline-offset: 2px; }
+/* ---------- statistics ---------- */
+#IndexJellyPage .ij-filters { display: flex; flex-wrap: wrap; gap: .6em; align-items: center; padding: .8em 1em; border-radius: 22px; margin-bottom: 1.2em; }
+#IndexJellyPage .ij-seg { display: inline-flex; gap: .2em; padding: .25em; border-radius: 999px; background: rgba(255,255,255,.07); border: 1px solid var(--ij-line); }
+#IndexJellyPage .ij-seg button { border: 0; background: none; color: var(--ij-muted); font: inherit; font-weight: 650; font-size: .82em; padding: .4em .9em; border-radius: 999px; cursor: pointer; }
+#IndexJellyPage .ij-seg button:hover { color: var(--ij-text); }
+#IndexJellyPage .ij-seg button[aria-pressed="true"] { background: #fff; color: #000; }
+#IndexJellyPage .ij-stiles { display: flex; flex-wrap: wrap; gap: .6em; margin-bottom: 1em; }
+#IndexJellyPage .ij-spanel { border-radius: 24px; padding: 1.15em 1.4em 1.3em; margin-bottom: 1em; }
+#IndexJellyPage .ij-spanel > h3 { font-size: 1.08em; font-weight: 750; margin: 0 0 .8em; }
+#IndexJellyPage .ij-chart svg { width: 100%; height: 170px; display: block; overflow: visible; }
+#IndexJellyPage .ij-chart-x { display: flex; justify-content: space-between; font-size: .75em; color: var(--ij-muted); margin-top: .35em; }
+#IndexJellyPage .ij-chart-wrap { display: grid; grid-template-columns: 2.6em minmax(0, 1fr); gap: .5em; }
+#IndexJellyPage .ij-chart-y { display: flex; flex-direction: column; justify-content: space-between; font-size: .72em; color: var(--ij-muted); text-align: right; padding-bottom: 1.5em; }
+#IndexJellyPage .ij-legend { display: flex; flex-wrap: wrap; gap: .4em 1.4em; margin-top: .8em; font-size: .85em; color: var(--ij-muted); }
+#IndexJellyPage .ij-legend span::before { content: ""; display: inline-block; width: .7em; height: .7em; border-radius: 50%; margin-right: .45em; vertical-align: -.05em; background: var(--dot); }
+#IndexJellyPage .ij-legend b { color: var(--ij-text); margin-left: .3em; }
+#IndexJellyPage .ij-bars { display: grid; gap: .6em; }
+#IndexJellyPage .ij-barrow { display: grid; grid-template-columns: minmax(8em, 16em) minmax(0, 1fr) 6.5em; gap: .9em; align-items: center; font-size: .88em; }
+#IndexJellyPage .ij-barrow > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#IndexJellyPage .ij-barrow small { display: block; color: var(--ij-muted); font-size: .85em; }
+#IndexJellyPage .ij-barrow > b { text-align: right; font-weight: 700; }
+#IndexJellyPage .ij-barrow > b small { font-weight: 500; }
+#IndexJellyPage .ij-meter { height: 10px; border-radius: 999px; background: rgba(255,255,255,.06); overflow: hidden; }
+#IndexJellyPage .ij-meter i { display: block; height: 100%; border-radius: 999px; background: var(--ij-gradient); background-size: 100vw 100%; }
+#IndexJellyPage .ij-meter.done i { background: var(--ij-done); }
+#IndexJellyPage .ij-meter.time i { background: linear-gradient(90deg, #8B3FF0, #E57CF7); }
+#IndexJellyPage .ij-runs { margin-top: 1em; display: grid; gap: .1em; }
+#IndexJellyPage .ij-run { display: grid; grid-template-columns: minmax(0, 1fr) 9em 5.5em 6.5em; gap: .9em; align-items: center; padding: .5em 0; border-top: 1px solid var(--ij-faint); font-size: .85em; }
+#IndexJellyPage .ij-run span { color: var(--ij-muted); }
+#IndexJellyPage .ij-run b { font-weight: 650; }
+#IndexJellyPage .ij-run .ij-badge { justify-self: end; }
 
-/* ================= SeeJelly look (as in StreamJelly 1.8+): glass panels on a soft violet / cyan glow ================= */
-#IndexJellyPage .ij { position: relative; isolation: isolate; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
-#IndexJellyPage .ij-glow { position: absolute; inset: -2em 0 0; z-index: -1; pointer-events: none; overflow: hidden; border-radius: 0 0 40px 40px; }
-#IndexJellyPage .ij-glow::before { content: ""; position: absolute; inset: -20%;
-    background:
-        radial-gradient(38% 30% at 12% 6%, rgba(139,63,240,.38), transparent 70%),
-        radial-gradient(34% 28% at 92% 14%, rgba(63,224,247,.20), transparent 70%),
-        radial-gradient(40% 34% at 55% 70%, rgba(31,124,240,.22), transparent 70%);
-    animation: ij-drift 40s ease-in-out infinite alternate; }
-@keyframes ij-drift { to { transform: translate(3%, 2%) scale(1.06); } }
+/* ---------- settings page ---------- */
+#IndexJellyPage .ij-settings { border-radius: 28px; padding: .6em 1.6em; max-width: 760px; }
+#IndexJellyPage .ij-set { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1em; align-items: center; padding: 1em 0; border-top: 1px solid var(--ij-faint); cursor: pointer; }
+#IndexJellyPage .ij-set:first-child { border-top: 0; }
+#IndexJellyPage .ij-set b { display: block; font-weight: 650; }
+#IndexJellyPage .ij-set small { display: block; color: var(--ij-muted); font-size: .84em; margin-top: .15em; }
+#IndexJellyPage .ij-set input[type=checkbox] { appearance: none; -webkit-appearance: none; width: 2.6em; height: 1.5em; margin: 0; border-radius: 999px; background: rgba(255,255,255,.16); position: relative; cursor: pointer; transition: background .25s var(--ij-ease); }
+#IndexJellyPage .ij-set input[type=checkbox]::after { content: ""; position: absolute; top: .15em; left: .15em; width: 1.2em; height: 1.2em; border-radius: 50%; background: #fff; transition: transform .25s var(--ij-ease); box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+#IndexJellyPage .ij-set input[type=checkbox]:checked { background: var(--ij-focus); }
+#IndexJellyPage .ij-set input[type=checkbox]:checked::after { transform: translateX(1.1em); }
+#IndexJellyPage .ij-set input[type=number] { width: 5em; border-radius: 999px; text-align: center; background: rgba(255,255,255,.08); border: 1px solid var(--ij-line); color: var(--ij-text); padding: .35em .5em; font: inherit; }
+#IndexJellyPage .ij-set-actions { display: flex; justify-content: flex-end; gap: .6em; padding: 1em 0 .9em; border-top: 1px solid var(--ij-faint); }
+#IndexJellyPage .ij-save { border: 0; border-radius: 999px; background: var(--ij-focus); color: #fff; font: inherit; font-weight: 650; padding: .6em 1.6em; cursor: pointer; }
+#IndexJellyPage .ij-danger { border: 1px solid rgba(255,111,97,.5); background: rgba(255,111,97,.12); color: #ffb3aa; font: inherit; font-weight: 650; font-size: .88em; padding: .5em 1.1em; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+#IndexJellyPage .ij-danger.sure { background: var(--ij-fail); color: #1a0703; }
 
-/* page header: mark, gradient wordmark, totals as glass tiles, pill buttons */
-#IndexJellyPage .ij-logo { width: 2.9em; height: 2.9em; filter: drop-shadow(0 6px 18px rgba(63,224,247,.35)); }
-#IndexJellyPage .ij-bar h1 { font-size: 2.1em; font-weight: 800; letter-spacing: -.035em; background: var(--ij-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
-#IndexJellyPage .ij-totals { gap: .6em; }
-#IndexJellyPage .ij-total { padding: .55em 1.1em .6em; border-radius: 18px; background: var(--ij-surface); border: 1px solid var(--ij-line); backdrop-filter: blur(24px) saturate(1.5); -webkit-backdrop-filter: blur(24px) saturate(1.5); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
-#IndexJellyPage .ij-total b { font-weight: 750; letter-spacing: -.02em; }
-#IndexJellyPage .ij-btn { border-radius: 999px; padding: .55em 1.1em; background: rgba(255,255,255,.08); border-color: var(--ij-line); color: var(--ij-text); font-weight: 600; transition: background .25s var(--ij-ease), color .25s var(--ij-ease); }
-#IndexJellyPage .ij-btn:hover { background: rgba(255,255,255,.14); color: var(--ij-text); }
-#IndexJellyPage .ij-btn[aria-expanded="true"] { background: #fff; color: #000; border-color: #fff; }
-#IndexJellyPage .ij-pillbtn { background: rgba(255,255,255,.10); border: 1px solid var(--ij-line); font-weight: 600; padding: .45em 1em; transition: background .25s var(--ij-ease), color .25s var(--ij-ease); }
-#IndexJellyPage .ij-pillbtn:hover:not(:disabled) { background: #fff; color: #000; }
-
-/* settings: glass, switches, round fields */
-#IndexJellyPage .ij-settings { border-radius: 22px; padding: 1.1em 1.4em; background: var(--ij-surface); border-color: var(--ij-line); backdrop-filter: blur(28px) saturate(1.5); -webkit-backdrop-filter: blur(28px) saturate(1.5); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 20px 50px rgba(0,0,0,.3); }
-#IndexJellyPage .ij-settings label { color: var(--ij-text); gap: .6em; cursor: pointer; }
-#IndexJellyPage .ij-settings input[type=checkbox] { appearance: none; -webkit-appearance: none; width: 2.4em; height: 1.4em; margin: 0; border-radius: 999px; background: rgba(255,255,255,.16); position: relative; cursor: pointer; transition: background .25s var(--ij-ease); flex: none; }
-#IndexJellyPage .ij-settings input[type=checkbox]::after { content: ""; position: absolute; top: .15em; left: .15em; width: 1.1em; height: 1.1em; border-radius: 50%; background: #fff; transition: transform .25s var(--ij-ease); box-shadow: 0 1px 3px rgba(0,0,0,.4); }
-#IndexJellyPage .ij-settings input[type=checkbox]:checked { background: var(--ij-focus); }
-#IndexJellyPage .ij-settings input[type=checkbox]:checked::after { transform: translateX(1em); }
-#IndexJellyPage .ij-settings input[type=number] { border-radius: 999px; text-align: center; background: rgba(255,255,255,.08); }
-#IndexJellyPage .ij-save { border-radius: 999px; background: var(--ij-focus); padding: .55em 1.4em; }
-
-/* glass panels */
-#IndexJellyPage .ij-panel { border-radius: 28px; background: var(--ij-surface); border-color: var(--ij-line); backdrop-filter: blur(30px) saturate(1.5); -webkit-backdrop-filter: blur(30px) saturate(1.5); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 30px 80px rgba(0,0,0,.35); }
-#IndexJellyPage .ij-hero-bg { opacity: .5; }
-#IndexJellyPage .ij-hero-bg::after { background: linear-gradient(90deg, rgba(14,16,20,.94) 0%, rgba(14,16,20,.7) 45%, rgba(14,16,20,.35) 100%), linear-gradient(0deg, rgba(22,26,30,1) 0%, rgba(22,26,30,0) 65%); }
-#IndexJellyPage .ij-poster { border-radius: 14px; box-shadow: 0 14px 34px rgba(0,0,0,.5); }
-#IndexJellyPage .ij-name { font-size: 1.75em; font-weight: 800; letter-spacing: -.03em; }
-#IndexJellyPage .ij-hero.short .ij-name { font-size: 1.3em; }
-#IndexJellyPage .ij-chip { background: rgba(255,255,255,.10); border: 1px solid var(--ij-line); color: var(--ij-text); }
-#IndexJellyPage .ij-chip.op { color: var(--ij-accent); background: rgba(63,224,247,.10); border-color: rgba(63,224,247,.30); }
-#IndexJellyPage .ij-chip.new { border-color: rgba(63,214,143,.30); }
-#IndexJellyPage .ij-section > h2 { font-size: 1.25em; font-weight: 750; letter-spacing: -.015em; color: var(--ij-text); }
-#IndexJellyPage .ij-big { font-weight: 800; letter-spacing: -.03em; }
-
-/* labels: filled, with a ring of their own colour */
-#IndexJellyPage .ij-pill { border: 0; background: color-mix(in srgb, currentColor 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent); padding: .25em .8em; }
-#IndexJellyPage .ij-pill.run { color: var(--ij-accent); }
-#IndexJellyPage button.ij-pill:hover, #IndexJellyPage button.ij-pill[aria-expanded="true"] { background: var(--ij-warn); color: #2a1600; box-shadow: none; }
-
-/* progress: the brand gradient, green once complete */
-#IndexJellyPage .ij-track { background: rgba(255,255,255,.12); }
-#IndexJellyPage .ij-track b { background: var(--ij-gradient); background-size: 100vw 100%; }
-#IndexJellyPage .ij-track.done b { background: var(--ij-done); }
-/* running: the gradient with a light running over it */
-#IndexJellyPage .ij-track.live b { background-image: linear-gradient(90deg, rgba(255,255,255,0) 0, rgba(255,255,255,.45) 50%, rgba(255,255,255,0) 100%), var(--ij-gradient);
-    background-size: 200% 100%, 100vw 100%; background-repeat: no-repeat, no-repeat; animation: ij-shine2 1.6s linear infinite; }
-@keyframes ij-shine2 { from { background-position: 200% 0, 0 0; } to { background-position: -200% 0, 0 0; } }
-#IndexJellyPage .ij-eq i { background: rgba(255,255,255,.12); }
-#IndexJellyPage .ij-eq i b { background: linear-gradient(0deg, #8B3FF0, #3FE0F7); }
-#IndexJellyPage .ij-eq i.done b { background: var(--ij-done); }
-
-/* cards and tiles lift with a sheen, like SeeJelly's focus */
-#IndexJellyPage .ij-card, #IndexJellyPage .ij-tile, #IndexJellyPage .ij-check {
-    border-radius: 22px; background: var(--ij-surface); border-color: var(--ij-line);
-    backdrop-filter: blur(28px) saturate(1.5); -webkit-backdrop-filter: blur(28px) saturate(1.5);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 18px 44px rgba(0,0,0,.28); position: relative; overflow: hidden;
-    transition: transform .35s var(--ij-ease), box-shadow .35s var(--ij-ease), border-color .35s var(--ij-ease); }
-#IndexJellyPage .ij-card::after, #IndexJellyPage .ij-tile::after, #IndexJellyPage .ij-check::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .35s var(--ij-ease);
-    background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.10) 48%, transparent 66%); }
-#IndexJellyPage .ij-card:hover, #IndexJellyPage .ij-tile:hover, #IndexJellyPage .ij-tile:focus-visible, #IndexJellyPage .ij-check:hover {
-    transform: translateY(-3px) scale(1.01); border-color: var(--ij-line-hi); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 26px 60px rgba(0,0,0,.4); }
-#IndexJellyPage .ij-card:hover::after, #IndexJellyPage .ij-tile:hover::after, #IndexJellyPage .ij-tile:focus-visible::after, #IndexJellyPage .ij-check:hover::after { opacity: 1; }
-#IndexJellyPage .ij-cover { border-radius: 12px; }
-#IndexJellyPage .ij-tile { border-radius: 24px; min-height: 176px; }
-#IndexJellyPage .ij-tile-bg { opacity: .42; }
-#IndexJellyPage .ij-tile-pct { font-weight: 800; letter-spacing: -.035em; }
-/* the selected library: a ring in the focus gradient */
-#IndexJellyPage .ij-tile.sel { border-color: transparent; box-shadow: 0 0 0 2px #3FE0F7, 0 0 34px rgba(63,224,247,.22), 0 26px 60px rgba(0,0,0,.4); }
-#IndexJellyPage .ij-tile.sel::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 2px; pointer-events: none;
-    background: var(--ij-focus); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
-#IndexJellyPage .ij-check { background: rgba(255,255,255,.045); }
-#IndexJellyPage .ij-check.sel { border-color: rgba(240,162,74,.6); background: rgba(240,162,74,.08); box-shadow: inset 0 0 0 1px rgba(240,162,74,.35), 0 18px 44px rgba(0,0,0,.28); }
-#IndexJellyPage .ij-check.off:hover { transform: none; }
-#IndexJellyPage .ij-ico { border-radius: 14px; background: rgba(63,224,247,.12); color: var(--ij-accent); box-shadow: inset 0 0 0 1px rgba(63,224,247,.3); }
-#IndexJellyPage .ij-check.complete .ij-ico { box-shadow: inset 0 0 0 1px rgba(63,214,143,.35); }
-#IndexJellyPage .ij-check.off .ij-ico { box-shadow: inset 0 0 0 1px var(--ij-line); }
-#IndexJellyPage .ij-check-pct { font-weight: 800; letter-spacing: -.03em; }
-
-/* folded panels, missing list, stats */
-#IndexJellyPage details.ij-more-d > summary { font-weight: 600; }
-#IndexJellyPage details.ij-more-d[open] > summary { color: var(--ij-text); }
-#IndexJellyPage .ij-missing { border-radius: 22px; border-color: rgba(240,162,74,.4); background: rgba(10,12,15,.45); box-shadow: inset 0 1px 0 rgba(255,255,255,.05); }
-#IndexJellyPage .ij-missing-head .ij-ico { box-shadow: inset 0 0 0 1px rgba(240,162,74,.35); }
-#IndexJellyPage .ij-mrow i { border-radius: 6px; }
-#IndexJellyPage .ij-x { border-radius: 50%; }
-#IndexJellyPage .ij-x:hover { background: #fff; color: #000; }
-#IndexJellyPage .ij-stat b { font-weight: 750; letter-spacing: -.02em; }
-#IndexJellyPage .ij-idle-dot { background: var(--ij-accent); box-shadow: 0 0 0 5px rgba(63,224,247,.14), 0 0 18px rgba(63,224,247,.5); }
-#IndexJellyPage .ij-empty { border-radius: 28px; background: var(--ij-surface); border: 1px solid var(--ij-line); backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px); }
-#IndexJellyPage .ij-error, #IndexJellyPage .ij-warn { border-radius: 20px; }
-#IndexJellyPage button:focus-visible, #IndexJellyPage summary:focus-visible, #IndexJellyPage input:focus-visible, #IndexJellyPage a:focus-visible { outline: 2px solid var(--ij-accent); outline-offset: 3px; }
-@media (prefers-reduced-motion: reduce) {
-    #IndexJellyPage .ij-glow::before, #IndexJellyPage .ij-track.live b { animation: none; }
-    #IndexJellyPage .ij-card, #IndexJellyPage .ij-tile, #IndexJellyPage .ij-check, #IndexJellyPage .ij-card::after, #IndexJellyPage .ij-tile::after, #IndexJellyPage .ij-check::after { transition: none; }
-    #IndexJellyPage .ij-card:hover, #IndexJellyPage .ij-tile:hover, #IndexJellyPage .ij-tile:focus-visible, #IndexJellyPage .ij-check:hover { transform: none; }
-}
+#IndexJellyPage button:focus-visible, #IndexJellyPage .ij-card:focus-visible, #IndexJellyPage summary:focus-visible, #IndexJellyPage input:focus-visible, #IndexJellyPage a:focus-visible { outline: 2px solid var(--ij-accent); outline-offset: 3px; }
 
 @media (max-width: 760px) {
+    #IndexJellyPage .ij-stiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     #IndexJellyPage .ij { padding: 1em .8em 3em; }
-    #IndexJellyPage .ij-totals { margin-left: 0; gap: 1.6em; }
-    #IndexJellyPage .ij-hero { flex-wrap: wrap; padding: 1.2em; gap: 1em; }
-    #IndexJellyPage .ij-poster { width: 64px; }
-    #IndexJellyPage .ij-heading { flex-basis: calc(100% - 64px - 1em); }
-    #IndexJellyPage .ij-side { width: 100%; flex-direction: row; align-items: center; justify-content: space-between; text-align: left; }
-    #IndexJellyPage .ij-time, #IndexJellyPage .ij-cards, #IndexJellyPage .ij-scanlist, #IndexJellyPage .ij-idle, #IndexJellyPage .ij-more { padding-left: 1.2em; padding-right: 1.2em; }
-    #IndexJellyPage .ij-scanrow { grid-template-columns: 1fr 3.5em; }
-    #IndexJellyPage .ij-scanrow .ij-track { grid-column: 1 / -1; grid-row: 2; }
-    #IndexJellyPage .ij-task { grid-template-columns: 1fr auto; padding-left: 1.2em; padding-right: 1.2em; }
-    #IndexJellyPage .ij-task .when { grid-column: 1; text-align: left; }
-    #IndexJellyPage .ij-stat { padding: .8em 1.2em; }
+    #IndexJellyPage .ij-totals { margin-left: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+    #IndexJellyPage .ij-total { min-width: 0; padding: .5em .8em; }
+    #IndexJellyPage .ij-total b { font-size: 1.25em; white-space: nowrap; }
+    #IndexJellyPage .ij-bar h1 { font-size: 1.8em; }
     #IndexJellyPage .ij-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6em; }
-    #IndexJellyPage .ij-tile { min-height: 140px; padding: .9em; }
-    #IndexJellyPage .ij-tile-pct { font-size: 1.4em; }
+    #IndexJellyPage .ij-tile { min-height: 150px; padding: .9em; }
     #IndexJellyPage .ij-tile-top { flex-direction: column-reverse; gap: .4em; }
+    #IndexJellyPage .ij-tile-pct { font-size: 1.4em; }
     #IndexJellyPage .ij-eq { height: 22px; gap: 3px; }
     #IndexJellyPage .ij-eq i { width: 5px; }
-    #IndexJellyPage .ij-detail-head, #IndexJellyPage .ij-checks { padding-left: 1.2em; padding-right: 1.2em; }
-    #IndexJellyPage .ij-missing { margin-left: 1.2em; margin-right: 1.2em; }
-    #IndexJellyPage .ij-mrow .s.path { display: none; }
-    #IndexJellyPage .ij-checks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6em; }
+    #IndexJellyPage .ij-hero { padding: 1.4em 1.2em 1.2em; min-height: 0; }
+    #IndexJellyPage .ij-poster { width: 76px; }
+    #IndexJellyPage .ij-name { font-size: 1.5em; }
+    #IndexJellyPage .ij-hero-side { align-items: flex-start; margin-left: 0; width: 100%; flex-direction: row; justify-content: space-between; text-align: left; }
+    #IndexJellyPage .ij-big { font-size: 2em; }
+    #IndexJellyPage .ij-time { padding-left: 1.2em; padding-right: 1.2em; }
+    #IndexJellyPage .ij-body { padding: 0 1em 1.2em; }
+    #IndexJellyPage .ij-panel { padding: 1em 1em 1.1em; }
+    #IndexJellyPage .ij-checks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55em; }
     #IndexJellyPage .ij-check { padding: .8em; gap: .55em; }
-    #IndexJellyPage .ij-check .ij-ico { width: 30px; height: 30px; border-radius: 8px; }
-    #IndexJellyPage .ij-check .ij-ico svg { width: 16px; height: 16px; }
+    #IndexJellyPage .ij-check .ij-ico { width: 2em; height: 2em; border-radius: 10px; }
     #IndexJellyPage .ij-check-pct { font-size: 1.2em; }
-    #IndexJellyPage .ij-check-name b { font-size: .88em; }
     #IndexJellyPage .ij-check-name span, #IndexJellyPage .ij-check-foot > span:first-child { display: none; }
-    #IndexJellyPage .ij-check.off .ij-check-foot > span:first-child { display: inline; }
-    #IndexJellyPage .ij-check-foot { justify-content: flex-start; }
-    #IndexJellyPage .ij-logo { width: 38px; height: 38px; }
-    #IndexJellyPage .ij-totals { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    #IndexJellyPage .ij-total { padding: .5em .8em; }
-    #IndexJellyPage .ij-total b { font-size: 1.3em; white-space: nowrap; }
-    #IndexJellyPage .ij-btn { padding: .45em .85em; font-size: .8em; }
-    #IndexJellyPage .ij-bar h1 { font-size: 1.8em; }
+    #IndexJellyPage .off .ij-check-foot > span:first-child { display: inline; }
+    #IndexJellyPage .ij-mrow .s.path { display: none; }
+    #IndexJellyPage .ij-stat { padding: .8em 1em; }
+    #IndexJellyPage .ij-scanrow { grid-template-columns: 1fr 3.5em; }
+    #IndexJellyPage .ij-scanrow .ij-track { grid-column: 1 / -1; grid-row: 2; }
+    #IndexJellyPage .ij-tip { grid-template-columns: 2em minmax(0, 1fr); }
+    #IndexJellyPage .ij-tip .ij-pillbtn { grid-column: 2; justify-self: start; }
+    #IndexJellyPage .ij-settings { padding: .4em 1.1em; }
+    #IndexJellyPage .ij-barrow { grid-template-columns: minmax(0, 1fr) 5.5em; }
+    #IndexJellyPage .ij-barrow .ij-meter { grid-column: 1 / -1; grid-row: 2; }
+    #IndexJellyPage .ij-run { grid-template-columns: minmax(0, 1fr) auto; }
+    #IndexJellyPage .ij-run > span:nth-child(2) { grid-column: 1; grid-row: 2; }
+    #IndexJellyPage .ij-task { grid-template-columns: 1fr auto; }
+    #IndexJellyPage .ij-task .when { grid-column: 1; text-align: left; }
 }
+@media (prefers-reduced-motion: reduce) {
+    #IndexJellyPage .ij-glow::before, #IndexJellyPage .ij-empty > svg, #IndexJellyPage .ij-track.live b, #IndexJellyPage .ij-track.indet b, #IndexJellyPage .ij-session.just-opened { animation: none; }
+    #IndexJellyPage .ij-card, #IndexJellyPage .ij-card::after, #IndexJellyPage .ij-tile, #IndexJellyPage .ij-tile::after { transition: none; }
+    #IndexJellyPage .ij-card:hover, #IndexJellyPage .ij-card:focus-visible, #IndexJellyPage .ij-tile:hover, #IndexJellyPage .ij-tile:focus-visible { transform: none; }
+}
+#IndexJellyPage .ij-set-ctl { display: inline-flex; align-items: center; gap: .4em; color: var(--ij-muted); white-space: nowrap; }
 </style>
 
 <div data-role="content">
@@ -387,38 +387,35 @@
             </div>
         </div>
         <div class="ij-totals" id="ijTotals"></div>
-        <div class="ij-actions">
-            <button type="button" class="ij-btn" id="ijRecount"><span data-icon="recount"></span><span id="ijRecountLabel" data-i18n="recount">Recount</span></button>
-            <button type="button" class="ij-btn" id="ijScanAll"><span data-icon="scan"></span><span id="ijScanAllLabel" data-i18n="scan_all">Scan all libraries</span></button>
-            <button type="button" class="ij-btn" id="ijGear" aria-expanded="false" aria-controls="ijSettings"><span data-icon="gear"></span><span data-i18n="settings">Settings</span></button>
-        </div>
     </header>
 
-    <div class="ij-settings" id="ijSettings">
-        <label><input type="checkbox" id="ijAuto" checked> <span data-i18n="auto_refresh">Auto refresh</span></label>
-        <label><span data-i18n="interval">Every</span> <input type="number" id="ijInterval" min="2" max="120" value="5"> <span data-i18n="sec">s</span></label>
-        <label><span data-i18n="active_interval">while indexing</span> <input type="number" id="ijActiveInterval" min="1" max="30" value="2"> <span data-i18n="sec">s</span></label>
-        <label><span data-i18n="cache">Recount after</span> <input type="number" id="ijCache" min="1" max="1440" value="5"> <span data-i18n="min">min</span></label>
-        <label><span data-i18n="limit">List at most</span> <input type="number" id="ijLimit" min="10" max="10000" value="500"> <span data-i18n="items_per_check">items per check</span></label>
-        <label><input type="checkbox" id="ijShowPaths"> <span data-i18n="show_paths">Show file paths</span></label>
-        <label><input type="checkbox" id="ijTrickplay"> <span data-i18n="check_trickplay">Check trickplay</span></label>
-        <label><input type="checkbox" id="ijChapters"> <span data-i18n="check_chapters">Check chapter images</span></label>
-        <button type="button" class="ij-save" id="ijSave" data-i18n="save">Save</button>
-    </div>
+    <nav class="ij-nav" role="tablist">
+        <button type="button" role="tab" data-page="overview" aria-selected="true" data-i18n="nav_overview"></button>
+        <button type="button" role="tab" data-page="stats" aria-selected="false" data-i18n="nav_stats"></button>
+        <button type="button" role="tab" data-page="settings" aria-selected="false" data-i18n="settings"></button>
+    </nav>
 
-    <div id="ijError"></div>
-
-    <section class="ij-section" id="ijActSection">
-        <h2><span data-i18n="activity">Activity</span></h2>
-        <div class="ij-stack">
-            <div class="ij-stack" id="ijActivity"></div>
-            <div id="ijHistory"></div>
-        </div>
+    <section id="ijPageOverview">
+        <div id="ijError"></div>
+        <div id="ijOverview"></div>
     </section>
 
-    <section class="ij-section">
-        <h2><span data-i18n="libraries">Libraries</span></h2>
-        <div id="ijLibs"></div>
+    <section id="ijPageStats" hidden></section>
+
+    <section id="ijPageSettings" hidden>
+      <div class="ij-settings">
+        <label class="ij-set"><span><b data-i18n="auto_refresh"></b><small data-i18n="auto_refresh_h"></small></span><input type="checkbox" id="ijAuto" checked></label>
+        <label class="ij-set"><span><b data-i18n="interval_l"></b><small data-i18n="interval_h"></small></span><span class="ij-set-ctl"><input type="number" id="ijInterval" min="2" max="120" value="5"> <span data-i18n="sec_unit"></span></span></label>
+        <label class="ij-set"><span><b data-i18n="active_interval_l"></b><small data-i18n="active_interval_h"></small></span><span class="ij-set-ctl"><input type="number" id="ijActiveInterval" min="1" max="30" value="2"> <span data-i18n="sec_unit"></span></span></label>
+        <label class="ij-set"><span><b data-i18n="cache_l"></b><small data-i18n="cache_h"></small></span><span class="ij-set-ctl"><input type="number" id="ijCache" min="1" max="1440" value="5"> <span data-i18n="min_unit"></span></span></label>
+        <label class="ij-set"><span><b data-i18n="limit_l"></b><small data-i18n="limit_h"></small></span><span class="ij-set-ctl"><input type="number" id="ijLimit" min="10" max="10000" value="500"> <span data-i18n="items_unit"></span></span></label>
+        <label class="ij-set"><span><b data-i18n="show_paths"></b><small data-i18n="show_paths_h"></small></span><input type="checkbox" id="ijShowPaths"></label>
+        <label class="ij-set"><span><b data-i18n="check_trickplay"></b><small data-i18n="check_trickplay_h"></small></span><input type="checkbox" id="ijTrickplay"></label>
+        <label class="ij-set"><span><b data-i18n="check_chapters"></b><small data-i18n="check_chapters_h"></small></span><input type="checkbox" id="ijChapters"></label>
+        <label class="ij-set"><span><b data-i18n="stats_days_l"></b><small data-i18n="stats_days_h"></small></span><span class="ij-set-ctl"><input type="number" id="ijStatsDays" min="0" max="3650" value="365"> <span data-i18n="days_unit"></span></span></label>
+        <div class="ij-set" style="cursor:default"><span><b data-i18n="stats_clear"></b><small data-i18n="stats_clear_h"></small></span><button type="button" class="ij-danger" id="ijClear" data-i18n="stats_clear"></button></div>
+        <div class="ij-set-actions"><button type="button" class="ij-save" id="ijSave" data-i18n="save"></button></div>
+      </div>
     </section>
 </div>
 </div>
@@ -428,16 +425,19 @@
     var pluginId = '8485ee41-9157-4fba-887d-25c21ccee84c';
     var page = document.getElementById('IndexJellyPage');
     var timer = null;
-    var last = null;
-    // selected library (remembered in the browser) and the check whose missing list is open
-    var selLib = (function () { try { return localStorage.getItem('indexjelly.lib'); } catch (e) { return null; } })();
-    var selCheck = null;
-    var recountedFor = null;
-    var missing = {};     // 'libId|check' -> { loading, data, error, statsAt }
-    var tasksOpen = false;
-    var recentOpen = false;
     var ticker = null;
-    var lastLibHtml = null;
+    var last = null;
+    var currentPage = 'overview';
+    var detail = null;            // { kind: 'lib' | 'job', id }
+    var justOpened = false;
+    var selCheck = null;          // check whose missing list is open on the library page
+    var recountedFor = null;
+    var missing = {};             // 'libId|check' -> { loading, data, error, statsAt }
+    var foldOpen = { recent: false, tasks: false };
+    var serverHist = [];
+    var HIST_MAX = 60;
+    var lastOverview = null;
+    var JELLY = '';
 
     /* ---------- language: follows the Jellyfin UI language (Hungarian, otherwise English) ---------- */
     var LANG = (function () {
@@ -445,8 +445,41 @@
         return l.indexOf('hu') === 0 ? 'hu' : 'en';
     })();
     var DEC = LANG === 'hu' ? ',' : '.';
+    var LOCALE = LANG === 'hu' ? 'hu-HU' : 'en-GB';
     var I18N = {
         en: {
+            nav_overview: 'Overview', nav_stats: 'Statistics', back: 'Back',
+            in_progress: 'In progress', srv_cpu: 'CPU', srv_mem: 'memory', of_cores: 'of {n} cores',
+            job_items_n: '{n} items', job_ended_title: 'This job has finished', job_ended_text: 'Go back to see what is running now.',
+            lib_gone_title: 'This library is gone', parallel: 'Also in progress', scanned_libs: 'Libraries being scanned', checks_h: 'Checks', tips_h: 'Tips', trend_h: 'Indexed over the last 30 days', trend_wait: 'The plugin stores the state once a day; the curve appears from tomorrow.',
+            proc_load: 'CPU {c} · {m}', run_now: 'Run now', running_now: 'Running',
+            auto_refresh_h: 'Refresh the page on its own.', interval_l: 'Refresh interval', interval_h: 'Seconds between two refreshes when nothing is being indexed.',
+            active_interval_l: 'Refresh while indexing', active_interval_h: 'Seconds between two refreshes while a scan or an indexing task runs.',
+            cache_l: 'Recount after', cache_h: 'Minutes after which the item counts are recounted. While indexing they are recounted every minute, and right after a task finishes.',
+            limit_l: 'Missing list size', limit_h: 'At most this many items are kept per library and check.',
+            show_paths_h: 'File paths in the missing lists and in the job details.',
+            check_trickplay_h: 'One database lookup per video; only in libraries that have trickplay turned on.',
+            check_chapters_h: 'One database lookup per video; only in libraries with chapter image extraction.',
+            stats_days_l: 'Keep statistics for', stats_days_h: 'Days; 0 keeps everything. The state is stored once a day, the task runs as they finish.',
+            stats_clear: 'Delete statistics', stats_clear_h: 'Removes the stored daily states and task runs.', stats_clear_sure: 'Click again to delete', stats_cleared: 'Deleted',
+            days_unit: 'days', min_unit: 'min', sec_unit: 's', items_unit: 'items',
+            p_7: '7 days', p_30: '30 days', p_90: '90 days', p_all: 'All',
+            s_indexed: 'indexed now', s_change: 'change in the period', s_added: 'items added', s_runs: 'task runs', s_failed: '{n} failed',
+            s_trend: 'Indexed per library', s_added_h: 'Items added per day', s_added_w: 'Items added per week', s_checks: 'Checks across all libraries', s_tasks: 'Tasks',
+            s_none_trend: 'Collecting data: the plugin stores the state once a day, so the curve appears after the second day.', s_no_added: 'Nothing was added in this period.', s_no_tasks: 'No indexing task has finished in this period yet (runs are recorded from 0.6.0 on).',
+            s_runs_n: '{n} runs', s_avg: 'avg {d}', s_last: 'last {d}', s_recent_runs: 'Last runs', s_top: 'Most missing: {c}',
+            pp: 'pp', dur_h: 'h', dur_m: 'min', dur_s: 's',
+            tip: {
+                refreshed: ['Not refreshed yet', 'New items get their metadata in the library scan. If they stay like this, run the scan, or use Refresh metadata in the item\'s menu.'],
+                mediaInfo: ['No media info', 'ffprobe reads it during the scan. If it is still missing after a scan, the file may be damaged or Jellyfin cannot read it (permissions, a disconnected share): check the server log for the path.'],
+                primaryImage: ['No primary image', 'Check the image fetchers of the library (TMDb, Fanart…); for episodes, image extraction from the video also helps. In the item\'s menu: Refresh metadata with Replace images, or Edit images.'],
+                overview: ['No overview', 'The overview comes from the metadata provider (TMDb, TVDb) in the library\'s metadata language. New episodes often get it days later, in Hungarian sometimes never. Refresh them in a few days, or set the library\'s metadata language to English.'],
+                providerIds: ['Not identified', 'Jellyfin did not find the item at the provider. Name the folder or file as "Title (Year)", or use Identify in the item\'s menu.'],
+                trickplay: ['Trickplay images missing', 'The Generate Trickplay Images task makes them (by default at night); run it now if you do not want to wait. Hardware acceleration makes it much faster.'],
+                chapterImages: ['Chapter images missing', 'The Extract Chapter Images task makes them (by default at night); run it now if you do not want to wait.'],
+                trickplay_off: ['Trickplay is off in this library', 'Turn on trickplay image extraction in the library\'s settings to get seek previews.'],
+                chapterImages_off: ['Chapter images are off in this library', 'Turn on chapter image extraction in the library\'s settings if you want pictures for the chapters.']
+            },
             loading: 'Loading…', settings: 'Settings', recount: 'Recount', recounting: 'Counting…', scan_all: 'Scan all libraries', scan: 'Scan', scan_started: 'Scan started',
             auto_refresh: 'Auto refresh', interval: 'Every', active_interval: 'while indexing', sec: 's', min: 'min', cache: 'Recount after', limit: 'List at most', items_per_check: 'items per check',
             show_paths: 'Show file paths', check_trickplay: 'Check trickplay', check_chapters: 'Check chapter images', save: 'Save', saved: 'Saved',
@@ -492,6 +525,38 @@
             kinds: { Movie: 'movies', Episode: 'episodes', Series: 'series', Audio: 'tracks', MusicAlbum: 'albums', MusicVideo: 'music videos', Video: 'videos' }
         },
         hu: {
+            nav_overview: 'Áttekintés', nav_stats: 'Statisztika', back: 'Vissza',
+            in_progress: 'Folyamatban', srv_cpu: 'CPU', srv_mem: 'memória', of_cores: '{n} magból',
+            job_items_n: '{n} elem', job_ended_title: 'Ez a feladat befejeződött', job_ended_text: 'Lépj vissza, hogy lásd, mi fut most.',
+            lib_gone_title: 'Ez a könyvtár már nincs meg', parallel: 'Párhuzamosan', scanned_libs: 'Szkennelt könyvtárak', checks_h: 'Ellenőrzések', tips_h: 'Tippek', trend_h: 'Indexeltség az elmúlt 30 napban', trend_wait: 'A plugin naponta egyszer menti az állapotot, a görbe holnaptól látszik.',
+            proc_load: 'CPU {c} · {m}', run_now: 'Futtatás most', running_now: 'Fut',
+            auto_refresh_h: 'Az oldal magától frissül.', interval_l: 'Frissítés gyakorisága', interval_h: 'Ennyi másodpercenként frissül, ha nem fut indexelés.',
+            active_interval_l: 'Frissítés indexelés közben', active_interval_h: 'Ennyi másodpercenként frissül, amíg szkennelés vagy indexelési feladat fut.',
+            cache_l: 'Újraszámolás', cache_h: 'Ennyi perc után számolja újra az elemeket. Indexelés közben percenként, és egy feladat végén azonnal.',
+            limit_l: 'Hiánylista mérete', limit_h: 'Könyvtáranként és ellenőrzésenként legfeljebb ennyi elemet tart meg.',
+            show_paths_h: 'Fájlútvonalak a hiánylistákban és a feladatok részleteinél.',
+            check_trickplay_h: 'Videónként egy adatbázis-lekérdezés; csak azokban a könyvtárakban, ahol a trickplay be van kapcsolva.',
+            check_chapters_h: 'Videónként egy adatbázis-lekérdezés; csak azokban a könyvtárakban, ahol a fejezetkép-kinyerés be van kapcsolva.',
+            stats_days_l: 'Statisztika megőrzése', stats_days_h: 'Napokban; 0 esetén mindent megtart. Az állapotot naponta egyszer menti, a feladatok futását a végükön.',
+            stats_clear: 'Statisztika törlése', stats_clear_h: 'Törli a mentett napi állapotokat és a feladatok futásait.', stats_clear_sure: 'Kattints újra a törléshez', stats_cleared: 'Törölve',
+            days_unit: 'nap', min_unit: 'perc', sec_unit: 'mp', items_unit: 'elem',
+            p_7: '7 nap', p_30: '30 nap', p_90: '90 nap', p_all: 'Mind',
+            s_indexed: 'indexelve most', s_change: 'változás az időszakban', s_added: 'új elem', s_runs: 'feladatfutás', s_failed: '{n} hibás',
+            s_trend: 'Indexeltség könyvtáranként', s_added_h: 'Új elemek naponta', s_added_w: 'Új elemek hetente', s_checks: 'Ellenőrzések az összes könyvtárban', s_tasks: 'Feladatok',
+            s_none_trend: 'Gyűlnek az adatok: a plugin naponta egyszer menti az állapotot, a görbe a második naptól látszik.', s_no_added: 'Ebben az időszakban nem került be új elem.', s_no_tasks: 'Ebben az időszakban még nem fejeződött be indexelési feladat (a futásokat a 0.6.0 óta jegyzi).',
+            s_runs_n: '{n} futás', s_avg: 'átlag {d}', s_last: 'utolsó {d}', s_recent_runs: 'Utolsó futások', s_top: 'A legtöbb hiány: {c}',
+            pp: 'százalékpont', dur_h: 'ó', dur_m: 'p', dur_s: 'mp',
+            tip: {
+                refreshed: ['Még nem frissült', 'Az új elemek a könyvtárszkenneléskor kapják meg a metaadataikat. Ha így maradnak, indíts szkennelést, vagy az elem menüjében: Metaadatok frissítése.'],
+                mediaInfo: ['Nincs mediainfó', 'Az ffprobe szkennelés közben olvassa be. Ha szkennelés után is hiányzik, a fájl sérült lehet, vagy a Jellyfin nem fér hozzá (jogosultság, leválasztott megosztás): nézd meg a szerver naplóját az útvonallal.'],
+                primaryImage: ['Nincs elsődleges kép', 'Nézd meg a könyvtár képletöltőit (TMDb, Fanart…); epizódoknál a videóból való képkinyerés is segít. Az elem menüjében: Metaadatok frissítése a képek cseréjével, vagy Képek szerkesztése.'],
+                overview: ['Nincs leírás', 'A leírást a metaadat-szolgáltató (TMDb, TVDb) adja a könyvtár metaadat-nyelvén. Új epizódokhoz gyakran napokkal később kerül fel, magyarul néha soha. Pár nap múlva frissítsd őket, vagy állítsd a könyvtár metaadat-nyelvét angolra.'],
+                providerIds: ['Nincs azonosítva', 'A Jellyfin nem találta meg a szolgáltatónál. Nevezd el a mappát vagy a fájlt „Cím (Év)” formában, vagy az elem menüjében: Azonosítás.'],
+                trickplay: ['Hiányzó trickplay képek', 'A „Trickplay képek készítése” feladat készíti őket (alapból éjjel); ha nem akarod megvárni, futtasd most. Hardveres gyorsítással sokkal gyorsabb.'],
+                chapterImages: ['Hiányzó fejezetképek', 'A „Fejezetképek kinyerése” feladat készíti őket (alapból éjjel); ha nem akarod megvárni, futtasd most.'],
+                trickplay_off: ['A trickplay ki van kapcsolva ebben a könyvtárban', 'Kapcsold be a trickplay képek kinyerését a könyvtár beállításaiban, hogy legyen tekerési előnézet.'],
+                chapterImages_off: ['A fejezetképek ki vannak kapcsolva ebben a könyvtárban', 'Kapcsold be a fejezetkép-kinyerést a könyvtár beállításaiban, ha képeket szeretnél a fejezetekhez.']
+            },
             loading: 'Betöltés…', settings: 'Beállítások', recount: 'Újraszámolás', recounting: 'Számolás…', scan_all: 'Összes könyvtár szkennelése', scan: 'Szkennelés', scan_started: 'Szkennelés elindítva',
             auto_refresh: 'Automatikus frissítés', interval: 'Gyakoriság', active_interval: 'indexelés közben', sec: 'mp', min: 'perc', cache: 'Újraszámolás', limit: 'Legfeljebb', items_per_check: 'elem ellenőrzésenként',
             show_paths: 'Fájlútvonalak mutatása', check_trickplay: 'Trickplay ellenőrzése', check_chapters: 'Fejezetképek ellenőrzése', save: 'Mentés', saved: 'Mentve',
@@ -553,7 +618,7 @@
             return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
         });
     }
-    function num(n) { return (n || 0).toLocaleString(LANG === 'hu' ? 'hu-HU' : 'en-US'); }
+    function num(n) { return (n || 0).toLocaleString(LOCALE === 'hu-HU' ? 'hu-HU' : 'en-US'); }
     function pct(done, all) {
         if (!all) return null;
         var p = 100 * done / all;
@@ -561,7 +626,7 @@
         return done < all ? Math.min(p, 99.9) : 100;
     }
     function fmtPct(p) {
-        if (p === null) return '–';
+        if (p === null || p === undefined) return '–';
         if (p >= 100 || p === 0) return p.toFixed(0) + ' %';
         // 99.6 % must not round up to "100 %" while items are still missing
         if (p >= 99.5) return (Math.floor(p * 10) / 10).toFixed(1).replace('.', DEC) + ' %';
@@ -579,11 +644,33 @@
         if (ms === null || ms === undefined) return '';
         return ms < 1000 ? ms + ' ms' : (ms / 1000).toFixed(ms < 10000 ? 1 : 0).replace('.', DEC) + ' ' + t('sec');
     }
+    /** A length of time in seconds: "1 h 12 min", "3 min 20 s", "45 s". */
+    function dur(sec) {
+        sec = Math.max(0, Math.round(sec || 0));
+        var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+        if (h) return h + ' ' + t('dur_h') + (m ? ' ' + m + ' ' + t('dur_m') : '');
+        if (m) return m + ' ' + t('dur_m') + (s && m < 10 ? ' ' + s + ' ' + t('dur_s') : '');
+        return s + ' ' + t('dur_s');
+    }
+    function bytes(b) {
+        if (!b && b !== 0) return '';
+        var u = ['B', 'KB', 'MB', 'GB', 'TB'], i = 0;
+        while (b >= 1024 && i < u.length - 1) { b /= 1024; i++; }
+        return (b >= 100 || i === 0 ? b.toFixed(0) : b.toFixed(1)).replace('.', DEC) + ' ' + u[i];
+    }
     function shortDate(d) {
         if (!d) return '';
-        return new Date(d).toLocaleDateString(LANG === 'hu' ? 'hu-HU' : undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+        return new Date(d).toLocaleDateString(LOCALE, { year: 'numeric', month: 'short', day: 'numeric' });
     }
-    /** Progress track; done = green, live = shimmering, indet = no known percentage. */
+    function dayMonth(d) { return d.toLocaleDateString(LOCALE, { month: 'short', day: 'numeric' }); }
+    function hm(d) { return new Date(d).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' }); }
+    function elapsed(startUtc) {
+        if (!startUtc) return '';
+        var s = Math.max(0, Math.round((Date.now() - new Date(startUtc).getTime()) / 1000));
+        var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60;
+        return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(ss).padStart(2, '0');
+    }
+    /** Progress track; done = green, live = a light runs over it, indet = no known percentage. */
     function bar(p, opts) {
         opts = opts || {};
         var cls = 'ij-track' + (p !== null && p >= 100 && !opts.live ? ' done' : '') + (opts.live ? ' live' : '') + (opts.indet ? ' indet' : '');
@@ -595,6 +682,13 @@
         var a = 0, d = 0;
         activeChecks(lib).forEach(function (c) { a += c.applicable; d += c.done; });
         return pct(d, a);
+    }
+    function missingTotal(lib) { return activeChecks(lib).reduce(function (s, c) { return s + c.applicable - c.done; }, 0); }
+    function isScanning(lib) { return lib.refreshStatus && lib.refreshStatus !== 'Idle'; }
+    function libType(lib) {
+        var ctype = t('ctype')[lib.collectionType] || lib.collectionType || '';
+        // "Movies" above a library called "Movies" says nothing
+        return ctype && ctype !== lib.name ? ctype : '';
     }
     function bgStyle(url) { return url ? ' style="background-image:url(\'' + url + '\')"' : ''; }
     /** Image URL; wide = limit the width (backdrops, hero backgrounds), otherwise the height (posters). */
@@ -611,19 +705,54 @@
         return img(it.imageItemId, 'Primary', 1280, true);
     }
 
-    /* ---------- header ---------- */
-    function totals(data) {
-        var a = 0, d = 0, items = 0;
-        (data.libraries || []).forEach(function (l) {
-            items += l.items || 0;
-            activeChecks(l).forEach(function (c) { a += c.applicable; d += c.done; });
-        });
-        if (!data.statsComputedAtUtc) return '';
-        var p = pct(d, a);
-        return '<div class="ij-total' + (p >= 100 ? ' done' : '') + '"><b>' + fmtPct(p) + '</b><span>' + esc(t('tot_indexed')) + '</span></div>'
-            + '<div class="ij-total"><b>' + num(items) + '</b><span>' + esc(t('tot_items')) + '</span></div>'
-            + '<div class="ij-total"><b>' + num(a - d) + '</b><span>' + esc(t('tot_missing')) + '</span></div>';
+    /* ---------- icons (inline, stroke = currentColor) ---------- */
+    var ICON_PATHS = {
+        refreshed: '<path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/>',
+        mediaInfo: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4"/>',
+        primaryImage: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9.5" r="1.8"/><path d="m21 16-5-5-8 9"/>',
+        overview: '<path d="M5 6h14M5 10h14M5 14h14M5 18h8"/>',
+        providerIds: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.4"/>',
+        trickplay: '<rect x="2.5" y="5" width="6" height="5" rx="1"/><rect x="9.5" y="5" width="6" height="5" rx="1"/><rect x="16.5" y="5" width="5" height="5" rx="1"/><rect x="2.5" y="13" width="6" height="5" rx="1"/><rect x="9.5" y="13" width="6" height="5" rx="1"/><path d="M16.5 15.5h5"/>',
+        chapterImages: '<path d="M7 3h10v18l-5-4-5 4z"/>',
+        recount: '<path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/>',
+        scan: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+        back: '<path d="M15 18l-6-6 6-6"/>',
+        play: '<path d="M7 5l12 7-12 7z"/>'
+    };
+    function icon(name) {
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICON_PATHS[name] || '') + '</svg>';
     }
+
+    /** A small area chart of the values (nulls are gaps), as in StreamJelly. */
+    function spark(values, color, opts) {
+        opts = opts || {};
+        var W = 300, H = 52, pad = 3;
+        var nums = values.filter(function (v) { return v !== null && v !== undefined && isFinite(v); });
+        if (!nums.length) return '';
+        var max = Math.max.apply(null, nums.concat([opts.ref || 0, opts.min || 0])) * 1.12 || 1;
+        var n = Math.max(values.length, 2);
+        var x = function (i) { return (i / (n - 1)) * W; };
+        var y = function (v) { return H - pad - (v / max) * (H - pad * 2); };
+        var line = '', area = '', open = false;
+        values.forEach(function (v, i) {
+            if (v === null || v === undefined || !isFinite(v)) {
+                if (open) { area += 'L' + x(i - 1).toFixed(1) + ' ' + H + 'Z'; open = false; }
+                return;
+            }
+            var px = x(i).toFixed(1), py = y(v).toFixed(1);
+            if (!open) { line += 'M' + px + ' ' + py; area += 'M' + px + ' ' + H + 'L' + px + ' ' + py; open = true; }
+            else { line += 'L' + px + ' ' + py; area += 'L' + px + ' ' + py; }
+        });
+        if (open) area += 'L' + x(values.length - 1).toFixed(1) + ' ' + H + 'Z';
+        var gid = 'ijg' + Math.random().toString(36).slice(2, 8);
+        return '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">'
+            + '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + color + '" stop-opacity=".35"/><stop offset="1" stop-color="' + color + '" stop-opacity="0"/></linearGradient></defs>'
+            + '<path d="' + area + '" fill="url(#' + gid + ')"/>'
+            + '<path d="' + line + '" fill="none" stroke="' + color + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'
+            + '</svg>';
+    }
+
+    /* ---------- header ---------- */
     function statusLine(data) {
         var parts = [esc(t('status', { v: data.serverVersion || '' }))];
         if (data.statsComputedAtUtc) parts.push(esc(t('counted', { ago: ago(data.statsComputedAtUtc), dur: duration(data.statsDurationMs) })));
@@ -633,8 +762,33 @@
         }
         return parts.join(', ');
     }
+    function totals(data) {
+        var h = '';
+        if (data.statsComputedAtUtc) {
+            var a = 0, d = 0, items = 0;
+            (data.libraries || []).forEach(function (l) {
+                items += l.items || 0;
+                activeChecks(l).forEach(function (c) { a += c.applicable; d += c.done; });
+            });
+            var p = pct(d, a);
+            h += '<div class="ij-total' + (p >= 100 ? ' done' : '') + '"><b>' + fmtPct(p) + '</b><span>' + esc(t('tot_indexed')) + '</span></div>'
+                + '<div class="ij-total"><b>' + num(items) + '</b><span>' + esc(t('tot_items')) + '</span></div>'
+                + '<div class="ij-total' + (a - d ? ' warn' : '') + '"><b>' + num(a - d) + '</b><span>' + esc(t('tot_missing')) + '</span></div>';
+        }
+        var load = data.serverLoad;
+        if (load) {
+            if (load.cpuPercent !== null && load.cpuPercent !== undefined) {
+                h += '<div class="ij-total" title="' + esc(t('of_cores', { n: load.cores })) + '"><b>' + Math.round(load.cpuPercent) + ' %</b><span>' + esc(t('srv_cpu')) + '</span>'
+                    + '<div class="ij-spark">' + spark(serverHist, '#E57CF7', { min: 10 }) + '</div></div>';
+            }
+            if (load.memoryTotalBytes) {
+                h += '<div class="ij-total"><b>' + Math.round(100 * (load.memoryUsedBytes || 0) / load.memoryTotalBytes) + ' %</b><span>' + esc(t('srv_mem')) + ' · ' + esc(bytes(load.memoryUsedBytes) + ' / ' + bytes(load.memoryTotalBytes)) + '</span></div>';
+            }
+        }
+        return h;
+    }
 
-    /* ---------- current items of the jobs ---------- */
+    /* ---------- what is being processed ---------- */
     // Which scheduled task a kind of ffmpeg / ffprobe work belongs to; the first running one wins.
     // During a library scan Jellyfin may do all of these itself, so RefreshLibrary is the fallback.
     var KIND_TASKS = {
@@ -647,15 +801,11 @@
         subtitleExtraction: ['RefreshLibrary'],
         ffmpeg: []
     };
-    var CARD_LIMIT = 8;
+    // checks and the task that fills them in
+    var CHECK_TASK = { refreshed: 'RefreshLibrary', mediaInfo: 'RefreshLibrary', trickplay: 'RefreshTrickplayImages', chapterImages: 'RefreshChapterImages' };
     var SQUARE = { Audio: 1, MusicAlbum: 1, MusicArtist: 1, CollectionFolder: 1 };
+    var ITEM_LIMIT = 12;
 
-    function elapsed(startUtc) {
-        if (!startUtc) return '';
-        var s = Math.max(0, Math.round((Date.now() - new Date(startUtc).getTime()) / 1000));
-        var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60;
-        return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(ss).padStart(2, '0');
-    }
     function itemLink(it) {
         return it && it.id ? '#/details?id=' + encodeURIComponent(it.id) + '&serverId=' + encodeURIComponent(ApiClient.serverId()) : '';
     }
@@ -668,217 +818,151 @@
         return it.seasonNumber !== undefined && it.seasonNumber !== null && it.episodeNumber !== undefined && it.episodeNumber !== null
             ? t('episode', { s: it.seasonNumber, e: it.episodeNumber }) : '';
     }
-    /** Title and subtitle, Plex style: for an episode the series is the title, season / episode and name below. */
+    /** Title and subtitle: for an episode the series is the title, season / episode and name below. */
     function describe(it) {
         if (!it) return { t: '', s: '' };
         if (it.type === 'Episode') return { t: it.seriesName || it.name, s: [epLabel(it), it.seriesName ? it.name : ''].filter(Boolean).join(' · ') };
         if (it.type === 'Season') return { t: it.seriesName || it.name, s: it.seasonNumber !== undefined && it.seasonNumber !== null ? t('season_n', { n: it.seasonNumber }) : it.name };
         return { t: it.name, s: [it.productionYear && !it.isFolder ? it.productionYear : '', t('kind')[it.type] || ''].filter(Boolean).join(' · ') };
     }
-    /** What is being processed, as entries: { item, fileName, op, startUtc, progress }, sorted into the running tasks. */
-    function bucketActivity(data, running) {
-        var act = data.activity || {}, buckets = { other: [] };
+    function entryTitle(e) { return e.item ? describe(e.item) : { t: baseName(e.fileName), s: '' }; }
+    function procLoad(e) {
+        if (e.cpu === null || e.cpu === undefined) return '';
+        return t('proc_load', { c: Math.round(e.cpu) + ' %', m: e.mem ? bytes(e.mem) : '–' });
+    }
+
+    /** The running jobs: one per running task, a library scan without the task, and the work outside tasks. */
+    function jobs(data) {
+        var tasks = data.tasks || [];
+        var running = tasks.filter(function (x) { return x.state !== 'Idle'; });
+        var act = data.activity || {};
+        var byTask = {}, other = [];
         function taskFor(keys) {
             for (var i = 0; i < keys.length; i++) {
                 var hit = running.filter(function (x) { return x.key === keys[i]; })[0];
                 if (hit) return hit.id;
             }
-            return 'other';
+            return null;
         }
-        function push(id, e) { (buckets[id] = buckets[id] || []).push(e); }
+        function push(id, e) { if (id) (byTask[id] = byTask[id] || []).push(e); else other.push(e); }
         // real media first (ffmpeg / ffprobe on a file), then refreshed items, folders last
         (act.processes || []).forEach(function (p) {
-            push(taskFor(KIND_TASKS[p.kind] || []), { item: p.item, fileName: p.fileName, op: t('op')[p.kind] || p.kind, startUtc: p.startedUtc });
+            push(taskFor(KIND_TASKS[p.kind] || []), { item: p.item, fileName: p.fileName, op: t('op')[p.kind] || p.kind, startUtc: p.startedUtc, cpu: p.cpuPercent, mem: p.memoryBytes });
         });
         (act.refreshing || []).slice().sort(function (a, b) { return (a.item && a.item.isFolder ? 1 : 0) - (b.item && b.item.isFolder ? 1 : 0); }).forEach(function (r) {
-            // library roots have their own scan row
-            if (r.item && r.item.type === 'CollectionFolder') return;
+            if (r.item && r.item.type === 'CollectionFolder') return;   // library roots have their own scan row
             var folder = r.item && r.item.isFolder;
             push(taskFor(['RefreshLibrary']), { item: r.item, op: t('op')[folder ? 'folder' : 'refresh'], startUtc: r.startedUtc, progress: folder ? r.progress : null });
         });
-        return buckets;
+        var scans = (data.libraries || []).filter(isScanning);
+        var scanTask = running.filter(function (x) { return x.key === 'RefreshLibrary'; })[0];
+        var list = running.map(function (x) {
+            return { id: 'task:' + x.id, taskId: x.id, title: x.name, category: x.category, cancelling: x.state === 'Cancelling',
+                progress: x.progress === null || x.progress === undefined ? null : x.progress, entries: byTask[x.id] || [], scans: x === scanTask ? scans : [] };
+        });
+        // a library scanned on its own (from its menu), without the scheduled scan task
+        if (!scanTask) {
+            scans.forEach(function (l) {
+                list.push({ id: 'scan:' + l.id, title: t('scanning') + ': ' + l.name, category: libType(l), progress: l.refreshProgress, entries: [], scans: [], libId: l.id, state: l.refreshStatus });
+            });
+        }
+        if (other.length) list.push({ id: 'other', title: t('other_activity'), note: t('other_note'), progress: null, entries: other, scans: [] });
+        return list;
+    }
+
+    /** Landscape card of a running job, with the backdrop of the item it works on. */
+    function jobCard(job) {
+        var lead = job.entries[0], it = lead && lead.item;
+        var image = it ? heroImage(it) : (job.libId ? img(job.libId, 'Primary', 900, true) : '');
+        var d = lead ? entryTitle(lead) : { t: job.title, s: job.note || job.category || '' };
+        var p = job.progress;
+        var hasP = p !== null && p !== undefined;
+        return '<button type="button" class="ij-card' + (image ? '' : ' ij-noimg') + '" data-job="' + esc(job.id) + '"' + (image ? ' style="background-image:url(\'' + image + '\')"' : '') + '>'
+            + '<div class="ij-card-top"><span class="ij-badge b-run">' + esc(hasP ? fmtPct(p) : (job.state ? (t('rstate')[job.state] || job.state) : t('running'))) + '</span>'
+            + (job.entries.length ? '<span class="ij-tag">' + esc(t('job_items_n', { n: num(job.entries.length) })) + '</span>' : '') + '</div>'
+            + '<div class="ij-card-body">'
+            + '<div class="ij-card-sub">' + esc(lead ? job.title : (job.category || '')) + '</div>'
+            + '<div class="ij-card-title">' + esc(d.t) + '</div>'
+            + (lead ? '<div class="ij-card-op">' + esc([lead.op, d.s].filter(Boolean).join(' · ')) + '</div>' : (job.note ? '<div class="ij-card-sub">' + esc(job.note) + '</div>' : ''))
+            + bar(hasP ? p : 0, { live: hasP, indet: !hasP })
+            + '<div class="ij-card-time"><span' + (lead && lead.startUtc ? ' data-start="' + esc(lead.startUtc) + '"' : '') + '>' + esc(lead && lead.startUtc ? elapsed(lead.startUtc) : '') + '</span>'
+            + '<span>' + esc(job.entries.length ? '' : t('no_current')) + '</span></div>'
+            + '</div></button>';
     }
     function timeSpan(e) {
         if (e.progress !== null && e.progress !== undefined) return '<span>' + fmtPct(e.progress) + '</span>';
         return e.startUtc ? '<span data-start="' + esc(e.startUtc) + '">' + elapsed(e.startUtc) + '</span>' : '<span></span>';
     }
-    /** Compact card of one item (StreamJelly's small session card). */
-    function itemCard(e, pill) {
-        var it = e.item, d = it ? describe(it) : { t: baseName(e.fileName), s: '' };
+    /** Small card of one item. */
+    function itemCard(e, badge) {
+        var it = e.item, d = entryTitle(e);
         var cover = '<div class="ij-cover' + (it && SQUARE[it.type] ? ' sq' : '') + '"' + bgStyle(it && img(it.imageItemId, 'Primary', 140)) + '></div>';
         var hasP = e.progress !== null && e.progress !== undefined;
-        return '<div class="ij-card"' + (it && it.path ? ' title="' + esc(it.path) + '"' : (e.fileName ? ' title="' + esc(e.fileName) + '"' : '')) + '>' + cover
-            + '<div class="ij-card-main"><div class="ij-card-top"><div>'
-            + '<div class="ij-card-title">' + (it ? linked(it, d.t) : esc(d.t)) + '</div>'
-            + (d.s ? '<div class="ij-card-sub">' + esc(d.s) + '</div>' : '')
-            + '</div>' + (pill || '') + '</div>'
-            + (e.op || e.startUtc || e.when ? '<div class="ij-card-op"><span>' + esc(e.op || '') + '</span>' + (e.when ? '<span>' + esc(e.when) + '</span>' : timeSpan(e)) + '</div>' : '')
+        var opText = [e.op, procLoad(e)].filter(Boolean).join(' · ');
+        return '<div class="ij-item"' + (it && it.path ? ' title="' + esc(it.path) + '"' : (e.fileName ? ' title="' + esc(e.fileName) + '"' : '')) + '>' + cover
+            + '<div class="ij-item-main"><div class="ij-item-top"><div>'
+            + '<div class="ij-item-title">' + (it ? linked(it, d.t) : esc(d.t)) + '</div>'
+            + (d.s ? '<div class="ij-item-sub">' + esc(d.s) + '</div>' : '')
+            + '</div>' + (badge || '') + '</div>'
+            + (opText || e.startUtc || e.when ? '<div class="ij-item-op"><span>' + esc(opText) + '</span>' + (e.when ? '<span>' + esc(e.when) + '</span>' : timeSpan(e)) + '</div>' : '')
             + (hasP ? bar(e.progress, { live: true }) : '')
             + '</div></div>';
     }
-    function cardGrid(entries, skip) {
-        var rest = entries.slice(skip || 0);
-        if (!rest.length) return '';
-        var h = '<div class="ij-cards">' + rest.slice(0, CARD_LIMIT).map(function (e) { return itemCard(e); }).join('') + '</div>';
-        if (rest.length > CARD_LIMIT) h += '<div class="ij-more">' + esc(t('more_n', { n: rest.length - CARD_LIMIT })) + '</div>';
-        return h;
-    }
-    /**
-     * A running job, like an expanded StreamJelly session: the item it works on in the hero (backdrop,
-     * poster, clickable title, chips), the job's progress, then the other items it works on in parallel.
-     */
-    function jobCard(kicker, entries, opts) {
-        opts = opts || {};
-        var lead = entries[0], it = lead && lead.item;
-        var h = '<article class="ij-panel">';
-        var p = opts.progress;
-        var hasP = p !== null && p !== undefined;
-        var side = '<div class="ij-side">' + (hasP ? '<div><div class="ij-big">' + fmtPct(p) + '</div></div>' : '')
-            + (opts.pill || '') + '</div>';
-        if (lead) {
-            var d = it ? describe(it) : { t: baseName(lead.fileName), s: lead.fileName && lead.fileName !== baseName(lead.fileName) ? lead.fileName : '' };
-            h += '<div class="ij-hero"><div class="ij-hero-bg"' + bgStyle(heroImage(it)) + '></div>'
-                + (it ? '<div class="ij-poster' + (SQUARE[it.type] ? ' sq' : '') + '"' + bgStyle(img(it.imageItemId, 'Primary', 280)) + '></div>' : '')
-                + '<div class="ij-heading"><div class="ij-kicker">' + esc(kicker) + (opts.note ? ' · ' + esc(opts.note) : '') + '</div>'
-                + '<h3 class="ij-name">' + (it ? linked(it, d.t) : esc(d.t)) + '</h3>'
-                + '<div class="ij-chips">' + (d.s ? '<span class="ij-chip">' + esc(d.s) + '</span>' : '')
-                + '<span class="ij-chip op">' + esc(lead.op) + '</span>'
-                + (lead.progress !== null && lead.progress !== undefined ? '<span class="ij-chip">' + fmtPct(lead.progress) + '</span>'
-                    : (lead.startUtc ? '<span class="ij-chip" data-start="' + esc(lead.startUtc) + '">' + elapsed(lead.startUtc) + '</span>' : ''))
-                + '</div></div>' + side + '</div>';
-        } else {
-            h += '<div class="ij-hero short"><div class="ij-heading"><div class="ij-kicker">' + esc(opts.category || '') + '</div>'
-                + '<h3 class="ij-name">' + esc(kicker) + '</h3>'
-                + (opts.note ? '<div class="ij-chips"><span class="ij-chip">' + esc(opts.note) + '</span></div>' : '') + '</div>' + side + '</div>';
+    /** Detail page of a running job: the item it works on in a large header, then everything it works on. */
+    function jobDetail(job) {
+        var lead = job.entries[0], it = lead && lead.item;
+        var d = lead ? entryTitle(lead) : { t: job.title, s: '' };
+        var p = job.progress, hasP = p !== null && p !== undefined;
+        var h = '<article class="ij-session ij-glass' + (justOpened ? ' just-opened' : '') + '"><div class="ij-hero">';
+        var bg = it ? heroImage(it) : (job.libId ? img(job.libId, 'Primary', 1280, true) : '');
+        if (bg) h += '<div class="ij-hero-bg"' + bgStyle(bg) + '></div>';
+        if (it) h += '<div class="ij-poster' + (SQUARE[it.type] ? ' sq' : '') + '"' + bgStyle(img(it.imageItemId, 'Primary', 300)) + '></div>';
+        h += '<div class="ij-heading"><div class="ij-series">' + esc(lead ? job.title : (job.category || '')) + '</div>'
+            + '<h2 class="ij-name">' + (it ? linked(it, d.t) : esc(d.t)) + '</h2><div class="ij-chips">'
+            + (d.s ? '<span class="ij-chip">' + esc(d.s) + '</span>' : '')
+            + (lead ? '<span class="ij-chip op">' + esc(lead.op) + '</span>' : '')
+            + (lead && lead.startUtc ? '<span class="ij-chip" data-start="' + esc(lead.startUtc) + '">' + elapsed(lead.startUtc) + '</span>' : '')
+            + (lead && procLoad(lead) ? '<span class="ij-chip">' + esc(procLoad(lead)) + '</span>' : '')
+            + (job.note ? '<span class="ij-chip">' + esc(job.note) + '</span>' : '')
+            + '</div></div>'
+            + '<div class="ij-hero-side">' + (hasP ? '<div class="ij-big">' + fmtPct(p) + '</div>' : '')
+            + '<span class="ij-badge b-run">' + esc(job.cancelling ? 'Cancelling' : (job.state ? (t('rstate')[job.state] || job.state) : t('running'))) + '</span></div></div>';
+        if (job.id !== 'other') {
+            h += '<div class="ij-time">' + bar(hasP ? p : 0, { live: hasP, indet: !hasP }) + '<span>' + esc(job.entries.length === 1 ? t('working_one') : (job.entries.length ? t('working_n', { n: num(job.entries.length) }) : t('no_current'))) + '</span></div>';
         }
-        if (opts.showTrack) {
-            h += '<div class="ij-time">' + bar(hasP ? p : 0, { live: hasP, indet: !hasP }) + '<span>' + esc(opts.trackRight || '') + '</span></div>';
+        var body = '';
+        if (job.scans && job.scans.length) {
+            body += '<section class="ij-panel"><h3>' + esc(t('scanned_libs')) + '</h3><div class="ij-scanlist">' + job.scans.map(function (l) {
+                var sp = l.refreshProgress, known = sp !== null && sp !== undefined;
+                return '<div class="ij-scanrow"><span>' + esc(l.name) + '</span>' + bar(sp || 0, { live: true, indet: !known }) + '<span class="p">' + (known ? fmtPct(sp) : esc(t('rstate')[l.refreshStatus] || '')) + '</span></div>';
+            }).join('') + '</div></section>';
         }
-        if (opts.scans && opts.scans.length) {
-            h += '<div class="ij-scanlist">' + opts.scans.map(function (l) {
-                var sp = l.refreshProgress;
-                return '<div class="ij-scanrow"><span>' + esc(l.name) + '</span>' + bar(sp || 0, { live: true, indet: sp === null || sp === undefined }) + '<span class="p">' + (sp === null || sp === undefined ? esc(t('rstate')[l.refreshStatus] || '') : fmtPct(sp)) + '</span></div>';
-            }).join('') + '</div>';
+        var rest = job.entries.slice(1);
+        if (rest.length) {
+            body += '<section class="ij-panel"><h3>' + esc(t('parallel')) + ' <small>' + num(rest.length) + '</small></h3><div class="ij-items">'
+                + rest.slice(0, 60).map(function (e) { return itemCard(e); }).join('') + '</div>'
+                + (rest.length > 60 ? '<div class="ij-note">' + esc(t('more_n', { n: num(rest.length - 60) })) + '</div>' : '') + '</section>';
         }
-        if (entries.length > 1) h += '<div class="ij-cards-head">' + esc(t('also_running', { n: entries.length - 1 })) + '</div>';
-        return h + cardGrid(entries, 1) + '</article>';
-    }
-
-    /* ---------- activity ---------- */
-    function activity(data) {
-        var tasks = data.tasks || [];
-        var running = tasks.filter(function (x) { return x.state !== 'Idle'; });
-        var scans = (data.libraries || []).filter(function (l) { return l.refreshStatus && l.refreshStatus !== 'Idle'; });
-        var buckets = bucketActivity(data, running);
-        var scanTask = running.filter(function (x) { return x.key === 'RefreshLibrary'; })[0];
-        var h = '';
-        running.forEach(function (x) {
-            var p = x.progress === null || x.progress === undefined ? null : x.progress;
-            var entries = buckets[x.id] || [];
-            h += jobCard(x.name, entries, {
-                progress: p, showTrack: true, category: x.category,
-                note: x.state === 'Cancelling' ? x.state : '',
-                pill: '<span class="ij-pill run">' + esc(t('running')) + '</span>',
-                trackRight: entries.length === 1 ? t('working_one') : (entries.length ? t('working_n', { n: num(entries.length) }) : t('no_current')),
-                scans: x === scanTask ? scans : null
-            });
-        });
-        // a library scanned on its own (from its menu), without the scheduled scan task
-        if (!scanTask) {
-            scans.forEach(function (l) {
-                var sp = l.refreshProgress;
-                h += jobCard(t('scanning') + ': ' + l.name, [], { progress: sp, showTrack: true, category: t('ctype')[l.collectionType] || '', pill: '<span class="ij-pill run">' + esc(t('rstate')[l.refreshStatus] || l.refreshStatus) + '</span>' });
-            });
-        }
-        if (buckets.other.length) {
-            h += jobCard(t('other_activity'), buckets.other, { note: t('other_note') });
-        }
-        if (!h) {
-            var scan = tasks.filter(function (x) { return x.key === 'RefreshLibrary'; })[0];
-            var res = scan && scan.lastStatus ? (t('res')[scan.lastStatus] || scan.lastStatus) : '';
-            h = '<article class="ij-panel"><div class="ij-idle"><div class="ij-idle-dot"></div><div><b>' + esc(t('idle')) + '</b><span>'
-                + esc(scan && scan.lastEndUtc ? t('last_scan', { ago: ago(scan.lastEndUtc), res: res }) : t('never_scanned')) + '</span></div>'
-                + (scan ? '<button type="button" class="ij-pillbtn" data-run="' + esc(scan.id) + '">' + esc(t('scan_all')) + '</button>' : '') + '</div></article>';
-        }
-        return h;
-    }
-    function resultPill(x) {
-        if (x.state !== 'Idle') return '<span class="ij-pill run">' + esc(t('running')) + '</span>';
-        if (!x.lastStatus) return '<span class="ij-pill muted">' + esc(t('never')) + '</span>';
-        var cls = x.lastStatus === 'Completed' ? 'done' : (x.lastStatus === 'Cancelled' ? 'warn' : 'fail');
-        return '<span class="ij-pill ' + cls + '"' + (x.lastError ? ' title="' + esc(x.lastError) + '"' : '') + '>' + esc(t('res')[x.lastStatus] || x.lastStatus) + '</span>';
-    }
-    /** Library tasks and the recently processed items, folded. */
-    function history(data) {
-        var tasks = data.tasks || [];
-        var rec = (data.activity || {}).recent || [];
-        if (!tasks.length && !rec.length) return '';
-        var h = '<article class="ij-panel">';
-        if (rec.length) {
-            h += '<details class="ij-more-d ij-recent"' + (recentOpen ? ' open' : '') + '><summary>' + esc(t('recent', { n: rec.length })) + '</summary><div class="ij-cards">'
-                + rec.slice(0, 24).map(function (r) {
-                    // a removed item has no page any more, so it gets no link
-                    var it = r.action === 'Removed' ? Object.assign({}, r.item, { id: null }) : r.item;
-                    var cls = { Added: 'done', Refreshed: 'run', Removed: 'fail' }[r.action] || 'muted';
-                    return itemCard({ item: it, when: t('ago', { x: ago(r.atUtc) }) }, '<span class="ij-pill ' + cls + '">' + esc(t('act')[r.action] || r.action) + '</span>');
-                }).join('') + '</div></details>';
-        }
-        if (tasks.length) {
-            h += '<details class="ij-more-d ij-tasks"' + (tasksOpen ? ' open' : '') + '><summary>' + esc(t('library_tasks', { n: tasks.length })) + '</summary>';
-            tasks.forEach(function (x) {
-                h += '<div class="ij-task"><div>' + esc(x.name) + '</div>'
-                    + '<div class="when">' + (x.state === 'Idle' && x.lastEndUtc ? esc(t('ago', { x: ago(x.lastEndUtc) })) + ' ' : '') + resultPill(x) + '</div>'
-                    + '<button type="button" class="ij-pillbtn" data-run="' + esc(x.id) + '"' + (x.state !== 'Idle' ? ' disabled' : '') + '>' + esc(t('run')) + '</button></div>';
-            });
-            h += '</details>';
-        }
+        if (body) h += '<div class="ij-body">' + body + '</div>';
         return h + '</article>';
     }
 
-    /* ---------- icons (inline, stroke = currentColor) ---------- */
-    var ICON_PATHS = {
-        refreshed: '<path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/>',
-        mediaInfo: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4"/>',
-        primaryImage: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9.5" r="1.8"/><path d="m21 16-5-5-8 9"/>',
-        overview: '<path d="M5 6h14M5 10h14M5 14h14M5 18h8"/>',
-        providerIds: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.4"/>',
-        trickplay: '<rect x="2.5" y="5" width="6" height="5" rx="1"/><rect x="9.5" y="5" width="6" height="5" rx="1"/><rect x="16.5" y="5" width="5" height="5" rx="1"/><rect x="2.5" y="13" width="6" height="5" rx="1"/><rect x="9.5" y="13" width="6" height="5" rx="1"/><path d="M16.5 15.5h5"/>',
-        chapterImages: '<path d="M7 3h10v18l-5-4-5 4z"/>',
-        recount: '<path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/>',
-        scan: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
-        gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
-    };
-    function icon(name) {
-        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICON_PATHS[name] || '') + '</svg>';
+    /* ---------- overview page ---------- */
+    function resultBadge(x) {
+        if (x.state !== 'Idle') return '<span class="ij-badge b-run">' + esc(t('running')) + '</span>';
+        if (!x.lastStatus) return '<span class="ij-badge b-muted">' + esc(t('never')) + '</span>';
+        var cls = x.lastStatus === 'Completed' ? 'b-done' : (x.lastStatus === 'Cancelled' ? 'b-warn' : 'b-fail');
+        return '<span class="ij-badge ' + cls + '"' + (x.lastError ? ' title="' + esc(x.lastError) + '"' : '') + '>' + esc(t('res')[x.lastStatus] || x.lastStatus) + '</span>';
     }
-
-    /* ---------- libraries ---------- */
-    function offReason(lib, c, data) {
-        if (c.key === 'trickplay') return !lib.trickplayEnabled ? t('off_lib') : (!data.trickplayAvailable && data.statsComputedAtUtc ? t('off_api') : t('off_plugin'));
-        if (c.key === 'chapterImages') return !lib.chapterImagesEnabled ? t('off_lib') : (!data.chaptersAvailable && data.statsComputedAtUtc ? t('off_api') : t('off_plugin'));
-        return '';
+    function idleCard(data) {
+        var scan = (data.tasks || []).filter(function (x) { return x.key === 'RefreshLibrary'; })[0];
+        var res = scan && scan.lastStatus ? (t('res')[scan.lastStatus] || scan.lastStatus) : '';
+        return '<div class="ij-empty">' + JELLY + '<b>' + esc(t('idle')) + '</b>'
+            + esc(scan && scan.lastEndUtc ? t('last_scan', { ago: ago(scan.lastEndUtc), res: res }) : t('never_scanned'))
+            + '</div>';
     }
-    /** The checks shown for a library: trickplay and chapter images only make sense where there are videos. */
-    function shownChecks(lib) {
-        var hasVideo = ['Movie', 'Episode', 'MusicVideo', 'Video'].some(function (k) { return lib.itemTypes && lib.itemTypes[k]; });
-        return (lib.checks || []).filter(function (c) { return c.applicable > 0 || (c.disabled && hasVideo); });
-    }
-    function missingTotal(lib) {
-        return activeChecks(lib).reduce(function (s, c) { return s + c.applicable - c.done; }, 0);
-    }
-    function isScanning(lib) { return lib.refreshStatus && lib.refreshStatus !== 'Idle'; }
-    function libType(lib) {
-        var ctype = t('ctype')[lib.collectionType] || lib.collectionType || '';
-        // "Movies" above a library called "Movies" says nothing
-        return ctype && ctype !== lib.name ? ctype : '';
-    }
-    function selectedLib(data) {
-        var libs = data.libraries || [];
-        return libs.filter(function (l) { return l.id === selLib; })[0] || libs[0];
-    }
-
-    /** Overview tile: library image, indexed percentage, one small bar per check, what is left. */
-    function tile(lib, data, selected) {
+    /** Library tile: image, indexed percentage, one small bar per check, what is left. */
+    function tile(lib, data) {
         var counted = data.statsComputedAtUtc && lib.items;
         var p = counted ? libPct(lib) : null;
         var miss = counted ? missingTotal(lib) : 0;
@@ -890,27 +974,79 @@
         var sum = !data.statsComputedAtUtc ? esc(t('not_counted'))
             : (!lib.items ? esc(t('no_items'))
                 : (miss ? '<b class="warn">' + esc(t('missing_n', { n: num(miss) })) + '</b>' : '<b class="done">' + esc(t('all_done')) + '</b>'));
-        var sp = lib.refreshProgress;
-        return '<button type="button" class="ij-tile' + (selected ? ' sel' : '') + '" data-lib="' + esc(lib.id) + '" aria-pressed="' + (selected ? 'true' : 'false') + '">'
+        var sp = lib.refreshProgress, scanning = isScanning(lib);
+        return '<button type="button" class="ij-tile" data-lib="' + esc(lib.id) + '">'
             + '<div class="ij-tile-bg"' + bgStyle(img(lib.id, 'Primary', 700, true)) + '></div>'
-            + '<div class="ij-tile-top"><div><div class="ij-tile-kicker">' + esc(libType(lib) || ' ') + '</div><div class="ij-tile-name">' + esc(lib.name) + '</div></div>'
+            + '<div class="ij-tile-top"><div><div class="ij-kicker">' + esc(libType(lib) || ' ') + '</div><div class="ij-tile-name">' + esc(lib.name) + '</div></div>'
             + (p !== null ? '<div class="ij-tile-pct' + (p >= 100 ? ' done' : '') + '">' + fmtPct(p) + '</div>' : '') + '</div>'
-            + '<div class="ij-tile-foot"><div class="ij-tile-sum">' + (isScanning(lib) ? '<span style="color:var(--ij-op)">' + esc(t('scanning')) + (sp !== null && sp !== undefined ? ' ' + fmtPct(sp) : '…') + '</span><br>' : '')
-            + esc(lib.items ? t('items_n', { n: num(lib.items) }) : '') + (lib.items ? '<br>' : '') + sum + '</div>'
+            + '<div class="ij-tile-foot"><div class="ij-tile-sum">'
+            + (scanning ? '<span class="run">' + esc(t('scanning')) + (sp !== null && sp !== undefined ? ' ' + fmtPct(sp) : '…') + '</span><br>' : '')
+            + (lib.items ? esc(t('items_n', { n: num(lib.items) })) + '<br>' : '') + sum + '</div>'
             + '<div class="ij-eq">' + eq + '</div></div>'
-            + (isScanning(lib) ? '<div class="ij-tile-scan">' + bar(sp || 0, { live: true, indet: sp === null || sp === undefined }) + '</div>' : '')
+            + (scanning ? '<div class="ij-tile-scan">' + bar(sp || 0, { live: true, indet: sp === null || sp === undefined }) + '</div>' : '')
             + '</button>';
     }
-    function libStats(lib) {
-        var order = ['Movie', 'Series', 'Episode', 'MusicAlbum', 'Audio', 'MusicVideo', 'Video'];
-        var h = order.filter(function (k) { return lib.itemTypes && lib.itemTypes[k]; }).map(function (k) {
-            return '<div class="ij-stat"><b>' + num(lib.itemTypes[k]) + '</b><span>' + esc(t('kinds')[k] || k) + '</span></div>';
-        }).join('');
-        if (lib.addedLast24h) h += '<div class="ij-stat new"><b>+' + num(lib.addedLast24h) + '</b><span>' + esc(t('new_24h')) + '</span></div>';
-        else if (lib.lastAddedUtc) h += '<div class="ij-stat"><b>' + esc(ago(lib.lastAddedUtc)) + '</b><span>' + esc(t('last_added_label')) + '</span></div>';
-        return h ? '<div class="ij-lib-stats">' + h + '</div>' : '';
+    function folds(data) {
+        var tasks = data.tasks || [];
+        var rec = (data.activity || {}).recent || [];
+        var h = '';
+        if (rec.length) {
+            h += '<details class="ij-fold ij-glass" data-fold="recent"' + (foldOpen.recent ? ' open' : '') + '><summary>' + esc(t('recent', { n: rec.length })) + '</summary><div class="ij-fold-body"><div class="ij-items">'
+                + rec.slice(0, 24).map(function (r) {
+                    // a removed item has no page any more, so it gets no link
+                    var it = r.action === 'Removed' ? Object.assign({}, r.item, { id: null }) : r.item;
+                    var cls = { Added: 'b-done', Refreshed: 'b-run', Removed: 'b-fail' }[r.action] || 'b-muted';
+                    return itemCard({ item: it, when: t('ago', { x: ago(r.atUtc) }) }, '<span class="ij-badge ' + cls + '">' + esc(t('act')[r.action] || r.action) + '</span>');
+                }).join('') + '</div></div></details>';
+        }
+        if (tasks.length) {
+            h += '<details class="ij-fold ij-glass" data-fold="tasks"' + (foldOpen.tasks ? ' open' : '') + '><summary>' + esc(t('library_tasks', { n: tasks.length })) + '</summary><div class="ij-fold-body">';
+            tasks.forEach(function (x) {
+                h += '<div class="ij-task"><div>' + esc(x.name) + '</div>'
+                    + '<div class="when">' + (x.state === 'Idle' && x.lastEndUtc ? esc(t('ago', { x: ago(x.lastEndUtc) })) + ' ' : '') + resultBadge(x) + '</div>'
+                    + '<button type="button" class="ij-pillbtn" data-run="' + esc(x.id) + '"' + (x.state !== 'Idle' ? ' disabled' : '') + '>' + esc(t('run')) + '</button></div>';
+            });
+            h += '</div></details>';
+        }
+        return h;
     }
-    /** One check as a card: icon, name, percentage, bar, counts and a "N missing" button. */
+    function overview(data) {
+        var back = '<button type="button" class="ij-back" data-back="1">' + icon('back') + esc(t('back')) + '</button>';
+        if (detail && detail.kind === 'job') {
+            var job = jobs(data).filter(function (j) { return j.id === detail.id; })[0];
+            return back + (job ? jobDetail(job) : '<div class="ij-empty">' + JELLY + '<b>' + esc(t('job_ended_title')) + '</b>' + esc(t('job_ended_text')) + '</div>');
+        }
+        if (detail && detail.kind === 'lib') {
+            var lib = (data.libraries || []).filter(function (l) { return l.id === detail.id; })[0];
+            return back + (lib ? libDetail(lib, data) : '<div class="ij-empty">' + JELLY + '<b>' + esc(t('lib_gone_title')) + '</b></div>');
+        }
+        var list = jobs(data);
+        var h = '<section class="ij-section"><div class="ij-section-head"><h2>' + esc(t('in_progress')) + (list.length ? '<small>' + num(list.length) + '</small>' : '') + '</h2></div>'
+            + (list.length ? '<div class="ij-shelf">' + list.map(jobCard).join('') + '</div>' : idleCard(data)) + '</section>';
+        var libs = data.libraries || [];
+        h += '<section class="ij-section"><div class="ij-section-head"><h2>' + esc(t('libraries')) + '</h2>'
+            + '<button type="button" class="ij-pillbtn" data-recount="1"' + (data.statsComputing ? ' disabled' : '') + '>' + icon('recount') + esc(data.statsComputing ? t('recounting') : t('recount')) + '</button>'
+            + '<button type="button" class="ij-pillbtn" data-scanall="1">' + icon('scan') + esc(t('scan_all')) + '</button></div>'
+            + (libs.length ? '<div class="ij-tiles">' + libs.map(function (l) { return tile(l, data); }).join('') + '</div>'
+                : '<div class="ij-empty">' + JELLY + '<b>' + esc(t('empty_title')) + '</b>' + esc(t('empty_text')) + '</div>')
+            + '</section>';
+        var f = folds(data);
+        if (f) h += '<section class="ij-section">' + f + '</section>';
+        return h;
+    }
+
+    /* ---------- library page ---------- */
+    function offReason(lib, c, data) {
+        if (c.key === 'trickplay') return !lib.trickplayEnabled ? t('off_lib') : (!data.trickplayAvailable && data.statsComputedAtUtc ? t('off_api') : t('off_plugin'));
+        if (c.key === 'chapterImages') return !lib.chapterImagesEnabled ? t('off_lib') : (!data.chaptersAvailable && data.statsComputedAtUtc ? t('off_api') : t('off_plugin'));
+        return '';
+    }
+    function hasVideo(lib) { return ['Movie', 'Episode', 'MusicVideo', 'Video'].some(function (k) { return lib.itemTypes && lib.itemTypes[k]; }); }
+    /** The checks shown for a library: trickplay and chapter images only make sense where there are videos. */
+    function shownChecks(lib) {
+        var v = hasVideo(lib);
+        return (lib.checks || []).filter(function (c) { return c.applicable > 0 || (c.disabled && v); });
+    }
     function checkCard(lib, c, data) {
         var cp = c.disabled ? null : pct(c.done, c.applicable);
         var miss = c.applicable - c.done;
@@ -919,40 +1055,20 @@
         var cls = 'ij-check' + (c.disabled ? ' off' : '') + (cp >= 100 ? ' complete' : '') + (selected ? ' sel' : '');
         var foot = c.disabled ? '<span>' + esc(offReason(lib, c, data)) + '</span>'
             : '<span>' + num(c.done) + ' / ' + num(c.applicable) + '</span>'
-              + (miss > 0 ? '<button type="button" class="ij-pill warn" data-miss="' + esc(c.key) + '" aria-expanded="' + (selected ? 'true' : 'false') + '">' + esc(t('missing_n', { n: num(miss) })) + '</button>'
-                  : '<span class="ij-pill done">' + esc(t('complete')) + '</span>');
+              + (miss > 0 ? '<button type="button" class="ij-badge b-warn" data-miss="' + esc(c.key) + '" aria-expanded="' + (selected ? 'true' : 'false') + '">' + esc(t('missing_n', { n: num(miss) })) + '</button>'
+                  : '<span class="ij-badge b-done">' + esc(t('complete')) + '</span>');
         return '<div class="' + cls + '"><div class="ij-check-top"><div class="ij-ico">' + icon(c.key) + '</div>'
-            + (c.disabled ? '<span class="ij-pill muted">' + esc(t('off')) + '</span>' : '<div class="ij-check-pct">' + fmtPct(cp) + '</div>') + '</div>'
+            + (c.disabled ? '<span class="ij-badge b-muted">' + esc(t('off')) + '</span>' : '<div class="ij-check-pct">' + fmtPct(cp) + '</div>') + '</div>'
             + '<div class="ij-check-name"><b>' + esc(lab[0]) + '</b><span>' + esc(lab[1]) + '</span></div>'
             + bar(cp) + '<div class="ij-check-foot">' + foot + '</div></div>';
-    }
-    /** The selected library in detail: header, check cards, the open missing list, item counts. */
-    function libDetail(lib, data) {
-        var scanning = isScanning(lib);
-        var h = '<article class="ij-panel"><div class="ij-detail-head"><h3>' + esc(lib.name) + '</h3>'
-            + '<div class="ij-chips">' + (libType(lib) ? '<span class="ij-chip">' + esc(libType(lib)) + '</span>' : '')
-            + (lib.items ? '<span class="ij-chip">' + esc(t('items_n', { n: num(lib.items) })) + '</span>' : '')
-            + (lib.addedLast24h ? '<span class="ij-chip new">' + esc(t('added_24h', { n: num(lib.addedLast24h) })) + '</span>' : '') + '</div>'
-            + '<button type="button" class="ij-pillbtn" data-scan="' + esc(lib.id) + '"' + (scanning ? ' disabled' : '') + '>' + esc(scanning ? t('scanning') + '…' : t('scan_this')) + '</button></div>';
-        if (scanning) {
-            var sp = lib.refreshProgress;
-            h += '<div class="ij-time" style="padding-top:1em"><span>' + esc(t('scanning')) + '</span>' + bar(sp || 0, { live: true, indet: sp === null || sp === undefined }) + '<span>' + (sp === null || sp === undefined ? '…' : fmtPct(sp)) + '</span></div>';
-        }
-        if (!data.statsComputedAtUtc) return h + '<div class="ij-placeholder">' + esc(t('not_counted')) + '</div></article>';
-        if (!lib.items) return h + '<div class="ij-placeholder">' + esc(t('no_items')) + '</div></article>';
-        var checks = shownChecks(lib);
-        h += '<div class="ij-checks">' + checks.map(function (c) { return checkCard(lib, c, data); }).join('') + '</div>';
-        var sel = checks.filter(function (c) { return c.key === selCheck && !c.disabled && c.applicable > c.done; })[0];
-        if (sel) h += missingPanel(lib, sel);
-        return h + libStats(lib) + '</article>';
     }
     function missingPanel(lib, c) {
         var key = lib.id + '|' + c.key;
         var lab = t('check')[c.key] || [c.key, ''];
-        var h = '<div class="ij-missing"><div class="ij-missing-head"><div class="ij-ico">' + icon(c.key) + '</div>'
-            + '<b>' + esc(t('missing_title', { check: lab[0] })) + '<span>' + esc(t('items_n', { n: num(missing[key] && missing[key].data ? missing[key].data.total : c.applicable - c.done) })) + '</span></b>'
-            + '<button type="button" class="ij-x" data-miss-close="1" aria-label="' + esc(t('hide_missing')) + '" title="' + esc(t('hide_missing')) + '">×</button></div>';
         var m = missing[key];
+        var h = '<div class="ij-missing"><div class="ij-missing-head"><div class="ij-ico">' + icon(c.key) + '</div>'
+            + '<b>' + esc(t('missing_title', { check: lab[0] })) + '<span>' + esc(t('items_n', { n: num(m && m.data ? m.data.total : c.applicable - c.done) })) + '</span></b>'
+            + '<button type="button" class="ij-x" data-miss-close="1" aria-label="' + esc(t('hide_missing')) + '" title="' + esc(t('hide_missing')) + '">×</button></div>';
         if (!m || m.loading) return h + '<div class="ij-note">' + esc(t('loading')) + '</div></div>';
         if (m.error) return h + '<div class="ij-note">' + esc(m.error) + '</div></div>';
         var d = m.data;
@@ -970,48 +1086,340 @@
         if (last && m.statsAt !== last.statsComputedAtUtc) h += '<div class="ij-note">' + esc(t('stale_list')) + '</div>';
         return h + '</div>';
     }
-    function libraries(data) {
-        var libs = data.libraries || [];
-        if (!libs.length) return '<div class="ij-empty"><b>' + esc(t('empty_title')) + '</b>' + esc(t('empty_text')) + '</div>';
-        var cur = selectedLib(data);
-        return '<div class="ij-tiles">' + libs.map(function (l) { return tile(l, data, l === cur); }).join('') + '</div>' + libDetail(cur, data);
+    /** One tip; with a button that runs the task that fixes it, when there is one. */
+    function tipRow(key, data) {
+        var tip = t('tip')[key];
+        if (!tip) return '';
+        var taskKey = CHECK_TASK[key];
+        var task = taskKey ? (data.tasks || []).filter(function (x) { return x.key === taskKey; })[0] : null;
+        var btn = task ? '<button type="button" class="ij-pillbtn" data-run="' + esc(task.id) + '"' + (task.state !== 'Idle' ? ' disabled' : '') + '>'
+            + icon('play') + esc(task.state !== 'Idle' ? t('running_now') : t('run_now')) + '</button>' : '';
+        return '<div class="ij-tip"><div class="ij-tip-ic">i</div><div><b>' + esc(tip[0]) + '</b><span>' + esc(tip[1]) + '</span></div>' + btn + '</div>';
     }
-    function loadMissing(key) {
-        var parts = key.split('|');
-        missing[key] = { loading: true };
-        render();
-        ApiClient.getJSON(ApiClient.getUrl('IndexJelly/Missing', { libraryId: parts[0], check: parts[1] })).then(function (d) {
-            missing[key] = { data: d, statsAt: last && last.statsComputedAtUtc };
-            render();
-            // items fixed since the count: count again so the numbers catch up (once per count)
-            if (d.resolvedSinceCount && last && !last.statsComputing && recountedFor !== last.statsComputedAtUtc) {
-                recountedFor = last.statsComputedAtUtc;
-                load(true);
+    function libTips(lib, data) {
+        var keys = [];
+        shownChecks(lib).forEach(function (c) {
+            if (c.disabled) { if (offReason(lib, c, data) === t('off_lib')) keys.push(c.key + '_off'); }
+            else if (c.applicable > c.done) keys.push(c.key);
+        });
+        if (!keys.length) return '';
+        return '<section class="ij-panel"><h3>' + esc(t('tips_h')) + '</h3><div class="ij-tips">' + keys.map(function (k) { return tipRow(k, data); }).join('') + '</div></section>';
+    }
+    /** The library's indexed percentage per day over the last 30 days, from the statistics. */
+    function libTrend(lib) {
+        var st = statsCache[30];
+        if (!st || !st.data) { fetchStats(30).then(function () { if (detail && detail.kind === 'lib') renderOverview(true); }, function () { }); return ''; }
+        var series = st.data.daily.map(function (r) {
+            var l = (r.libraries || []).filter(function (x) { return x.id === lib.id; })[0];
+            return l ? dailyPct(l) : null;
+        });
+        var h = '<section class="ij-panel"><h3>' + esc(t('trend_h')) + '</h3>';
+        if (series.filter(function (v) { return v !== null; }).length < 2) return h + '<div class="ij-note">' + esc(t('trend_wait')) + '</div></section>';
+        var first = st.data.daily[0].date, lastDay = st.data.daily[st.data.daily.length - 1].date;
+        return h + lineChart([{ name: lib.name, color: '#3FE0F7', values: series }], st.data.daily.map(function (r) { return r.date; }))
+            + '<div class="ij-chart-x" style="margin-left:3.1em"><span>' + esc(dayMonth(new Date(first + 'T00:00:00'))) + '</span><span>' + esc(dayMonth(new Date(lastDay + 'T00:00:00'))) + '</span></div></section>';
+    }
+    function libStats(lib) {
+        var order = ['Movie', 'Series', 'Episode', 'MusicAlbum', 'Audio', 'MusicVideo', 'Video'];
+        var h = order.filter(function (k) { return lib.itemTypes && lib.itemTypes[k]; }).map(function (k) {
+            return '<div class="ij-stat"><b>' + num(lib.itemTypes[k]) + '</b><span>' + esc(t('kinds')[k] || k) + '</span></div>';
+        }).join('');
+        if (lib.addedLast24h) h += '<div class="ij-stat new"><b>+' + num(lib.addedLast24h) + '</b><span>' + esc(t('new_24h')) + '</span></div>';
+        else if (lib.lastAddedUtc) h += '<div class="ij-stat"><b>' + esc(ago(lib.lastAddedUtc)) + '</b><span>' + esc(t('last_added_label')) + '</span></div>';
+        return h ? '<div class="ij-stats">' + h + '</div>' : '';
+    }
+    function libDetail(lib, data) {
+        var counted = data.statsComputedAtUtc && lib.items;
+        var p = counted ? libPct(lib) : null;
+        var scanning = isScanning(lib);
+        var h = '<article class="ij-session ij-glass' + (justOpened ? ' just-opened' : '') + '"><div class="ij-hero"><div class="ij-hero-bg"' + bgStyle(img(lib.id, 'Primary', 1280, true)) + '></div>'
+            + '<div class="ij-heading"><div class="ij-series">' + esc(libType(lib)) + '</div><h2 class="ij-name">' + esc(lib.name) + '</h2><div class="ij-chips">'
+            + (lib.items ? '<span class="ij-chip">' + esc(t('items_n', { n: num(lib.items) })) + '</span>' : '')
+            + (lib.addedLast24h ? '<span class="ij-chip new">' + esc(t('added_24h', { n: num(lib.addedLast24h) })) + '</span>' : '')
+            + (counted && missingTotal(lib) ? '<span class="ij-chip">' + esc(t('missing_n', { n: num(missingTotal(lib)) })) + '</span>' : '')
+            + '</div></div><div class="ij-hero-side">'
+            + (p !== null ? '<div><div class="ij-big' + (p >= 100 ? ' done' : '') + '">' + fmtPct(p) + '</div><div class="ij-big-note">' + esc(t('tot_indexed')) + '</div></div>' : '')
+            + '<button type="button" class="ij-pillbtn" data-scan="' + esc(lib.id) + '"' + (scanning ? ' disabled' : '') + '>' + icon('scan') + esc(scanning ? t('scanning') + '…' : t('scan_this')) + '</button></div></div>';
+        if (scanning) {
+            var sp = lib.refreshProgress, known = sp !== null && sp !== undefined;
+            h += '<div class="ij-time"><span>' + esc(t('scanning')) + '</span>' + bar(sp || 0, { live: true, indet: !known }) + '<span>' + (known ? fmtPct(sp) : '…') + '</span></div>';
+        }
+        if (!data.statsComputedAtUtc) return h + '<div class="ij-body"><div class="ij-note">' + esc(t('not_counted')) + '</div></div></article>';
+        if (!lib.items) return h + '<div class="ij-body"><div class="ij-note">' + esc(t('no_items')) + '</div></div></article>';
+        var checks = shownChecks(lib);
+        var sel = checks.filter(function (c) { return c.key === selCheck && !c.disabled && c.applicable > c.done; })[0];
+        h += '<div class="ij-body"><section class="ij-panel"><h3>' + esc(t('checks_h')) + '</h3><div class="ij-checks">'
+            + checks.map(function (c) { return checkCard(lib, c, data); }).join('') + '</div>'
+            + (sel ? missingPanel(lib, sel) : '') + '</section>'
+            + libTips(lib, data) + libTrend(lib) + '</div>';
+        return h + libStats(lib) + '</article>';
+    }
+
+    /* ---------- statistics ---------- */
+    var sDays = 30;
+    var statsCache = {};      // days -> { at, data, promise }
+    var PALETTE = ['#3FE0F7', '#E57CF7', '#8B3FF0', '#3fd68f', '#f0a24a', '#1F7CF0', '#ff6b6b', '#b896ff'];
+    function fetchStats(days) {
+        var c = statsCache[days];
+        if (c && c.data && Date.now() - c.at < 60000) return Promise.resolve(c.data);
+        if (c && c.promise) return c.promise;
+        var pr = ApiClient.getJSON(ApiClient.getUrl('IndexJelly/Stats', { days: days })).then(function (data) {
+            statsCache[days] = { at: Date.now(), data: data };
+            return data;
+        }, function (err) { delete statsCache[days]; throw err; });
+        statsCache[days] = { promise: pr };
+        return pr;
+    }
+    function dailyPct(l) {
+        var a = 0, d = 0;
+        Object.keys(l.checks || {}).forEach(function (k) { d += l.checks[k][0]; a += l.checks[k][1]; });
+        return pct(d, a);
+    }
+    function dailyOverall(r) {
+        var a = 0, d = 0;
+        (r.libraries || []).forEach(function (l) { Object.keys(l.checks || {}).forEach(function (k) { d += l.checks[k][0]; a += l.checks[k][1]; }); });
+        return pct(d, a);
+    }
+    function colorOf(libId) {
+        var libs = (last && last.libraries) || [];
+        var i = libs.map(function (l) { return l.id; }).indexOf(libId);
+        return PALETTE[(i < 0 ? libs.length : i) % PALETTE.length];
+    }
+    /** Lines on a shared percentage scale; the scale starts a little under the lowest value. */
+    function lineChart(series, xs) {
+        var vals = [];
+        series.forEach(function (s) { s.values.forEach(function (v) { if (v !== null && v !== undefined) vals.push(v); }); });
+        var lo = Math.max(0, Math.floor((Math.min.apply(null, vals) - 2) / 5) * 5);
+        var hi = 100;
+        if (hi - lo < 10) lo = Math.max(0, hi - 10);
+        var W = 600, H = 170, pad = 6, n = Math.max(xs.length, 2);
+        var x = function (i) { return (i / (n - 1)) * W; };
+        var y = function (v) { return pad + (1 - (v - lo) / (hi - lo)) * (H - pad * 2); };
+        var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">';
+        [0, .5, 1].forEach(function (f) {
+            var yy = (pad + f * (H - pad * 2)).toFixed(1);
+            svg += '<line x1="0" x2="' + W + '" y1="' + yy + '" y2="' + yy + '" stroke="rgba(255,255,255,.08)" stroke-width="1" vector-effect="non-scaling-stroke"/>';
+        });
+        series.forEach(function (s) {
+            var d = '', open = false;
+            s.values.forEach(function (v, i) {
+                if (v === null || v === undefined) { open = false; return; }
+                d += (open ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1);
+                open = true;
+            });
+            svg += '<path d="' + d + '" fill="none" stroke="' + s.color + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"><title>' + esc(s.name) + '</title></path>';
+        });
+        svg += '</svg>';
+        return '<div class="ij-chart-wrap"><div class="ij-chart-y"><span>' + hi + ' %</span><span>' + Math.round((hi + lo) / 2) + ' %</span><span>' + lo + ' %</span></div><div class="ij-chart">' + svg + '</div></div>';
+    }
+    function dayRange(days, daily) {
+        var today = new Date(); today.setHours(0, 0, 0, 0);
+        var first;
+        if (days) first = new Date(today.getTime() - (days - 1) * 864e5);
+        else if (daily.length) { first = new Date(daily[0].date + 'T00:00:00'); }
+        else first = new Date(today.getTime() - 29 * 864e5);
+        var out = [];
+        for (var d = new Date(first); d <= today; d = new Date(d.getTime() + 864e5)) {
+            out.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'));
+        }
+        return out;
+    }
+    /** Items added per day (per week for long periods), stacked by library. */
+    function addedChart(added, dates) {
+        var libs = Object.keys(added);
+        var step = dates.length > 120 ? 7 : 1;
+        var n = Math.ceil(dates.length / step);
+        var buckets = [];
+        for (var i = 0; i < n; i++) buckets.push({});
+        libs.forEach(function (id) {
+            dates.forEach(function (dt, di) {
+                var v = (added[id] || {})[dt];
+                if (v) { var b = buckets[Math.floor(di / step)]; b[id] = (b[id] || 0) + v; }
+            });
+        });
+        var max = Math.max.apply(null, buckets.map(function (b) { return libs.reduce(function (s, id) { return s + (b[id] || 0); }, 0); }).concat([1]));
+        var W = n * 10, H = 150;
+        var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">';
+        buckets.forEach(function (b, i) {
+            var yy = H;
+            var label = new Date(dates[i * step] + 'T00:00:00');
+            libs.forEach(function (id) {
+                if (!b[id]) return;
+                var hgt = (b[id] / max) * (H - 4);
+                yy -= hgt;
+                var name = ((last && last.libraries) || []).filter(function (l) { return l.id === id; }).map(function (l) { return l.name; })[0] || '';
+                svg += '<rect x="' + (i * 10 + 1.5) + '" y="' + yy.toFixed(1) + '" width="7" height="' + hgt.toFixed(1) + '" rx="1.5" fill="' + colorOf(id) + '"><title>' + esc(dayMonth(label) + ' – ' + name + ': ' + b[id]) + '</title></rect>';
+            });
+        });
+        svg += '</svg>';
+        var lab = function (i) { return dayMonth(new Date(dates[Math.min(dates.length - 1, i * step)] + 'T00:00:00')); };
+        return { weekly: step === 7, html: '<div class="ij-chart">' + svg + '<div class="ij-chart-x"><span>' + esc(lab(0)) + '</span><span>' + esc(lab(Math.floor((n - 1) / 2))) + '</span><span>' + esc(lab(n - 1)) + '</span></div></div>' };
+    }
+    function periodSeg(current) {
+        return '<div class="ij-seg" role="group">' + [[7, 'p_7'], [30, 'p_30'], [90, 'p_90'], [0, 'p_all']].map(function (p) {
+            return '<button type="button" data-sdays="' + p[0] + '" aria-pressed="' + (current === p[0]) + '">' + esc(t(p[1])) + '</button>';
+        }).join('') + '</div>';
+    }
+    function renderStats() {
+        var box = page.querySelector('#ijPageStats');
+        fetchStats(sDays).then(function (data) {
+            if (currentPage !== 'stats') return;
+            var libs = (last && last.libraries) || [];
+            var daily = data.daily || [];
+            var runs = data.tasks || [];
+            var h = '<div class="ij-filters ij-glass">' + periodSeg(sDays) + '</div>';
+
+            // tiles
+            var nowPct = null;
+            if (last && last.statsComputedAtUtc) {
+                var a = 0, d = 0;
+                libs.forEach(function (l) { activeChecks(l).forEach(function (c) { a += c.applicable; d += c.done; }); });
+                nowPct = pct(d, a);
             }
+            var change = daily.length >= 2 ? dailyOverall(daily[daily.length - 1]) - dailyOverall(daily[0]) : null;
+            var addedTotal = 0;
+            Object.keys(data.addedByDay || {}).forEach(function (id) { Object.keys(data.addedByDay[id]).forEach(function (k) { addedTotal += data.addedByDay[id][k]; }); });
+            var failed = runs.filter(function (r) { return r.status && r.status !== 'Completed'; }).length;
+            h += '<div class="ij-stiles">'
+                + '<div class="ij-total' + (nowPct >= 100 ? ' done' : '') + '"><b>' + fmtPct(nowPct) + '</b><span>' + esc(t('s_indexed')) + '</span></div>'
+                + '<div class="ij-total"><b>' + (change === null ? '–' : (change >= 0 ? '+' : '−') + Math.abs(change).toFixed(1).replace('.', DEC)) + '</b><span>' + esc(t('s_change')) + (change === null ? '' : ' (' + esc(t('pp')) + ')') + '</span></div>'
+                + '<div class="ij-total"><b>' + num(addedTotal) + '</b><span>' + esc(t('s_added')) + '</span></div>'
+                + '<div class="ij-total' + (failed ? ' warn' : '') + '"><b>' + num(runs.length) + '</b><span>' + esc(t('s_runs')) + (failed ? ' · ' + esc(t('s_failed', { n: failed })) : '') + '</span></div>'
+                + '</div>';
+
+            // indexed per library over time
+            h += '<section class="ij-spanel ij-glass"><h3>' + esc(t('s_trend')) + '</h3>';
+            if (daily.length < 2) {
+                h += '<div class="ij-note">' + esc(t('s_none_trend')) + '</div>';
+            } else {
+                var ids = [];
+                daily.forEach(function (r) { (r.libraries || []).forEach(function (l) { if (ids.indexOf(l.id) < 0) ids.push(l.id); }); });
+                var series = ids.map(function (id) {
+                    var name = '';
+                    var values = daily.map(function (r) {
+                        var l = (r.libraries || []).filter(function (x) { return x.id === id; })[0];
+                        if (l) name = l.name || name;
+                        return l ? dailyPct(l) : null;
+                    });
+                    return { id: id, name: name, color: colorOf(id), values: values };
+                });
+                h += lineChart(series, daily.map(function (r) { return r.date; }))
+                    + '<div class="ij-chart-x" style="margin-left:3.1em"><span>' + esc(dayMonth(new Date(daily[0].date + 'T00:00:00'))) + '</span><span>' + esc(dayMonth(new Date(daily[daily.length - 1].date + 'T00:00:00'))) + '</span></div>'
+                    + '<div class="ij-legend">' + series.map(function (s) {
+                        var lastV = null;
+                        s.values.forEach(function (v) { if (v !== null) lastV = v; });
+                        return '<span style="--dot:' + s.color + '">' + esc(s.name) + '<b>' + fmtPct(lastV) + '</b></span>';
+                    }).join('') + '</div>';
+            }
+            h += '</section>';
+
+            // added per day
+            var dates = dayRange(sDays, daily);
+            var ac = addedChart(data.addedByDay || {}, dates);
+            h += '<section class="ij-spanel ij-glass"><h3>' + esc(ac.weekly ? t('s_added_w') : t('s_added_h')) + '</h3>'
+                + (addedTotal ? ac.html + '<div class="ij-legend">' + libs.filter(function (l) { return data.addedByDay && data.addedByDay[l.id] && Object.keys(data.addedByDay[l.id]).length; }).map(function (l) {
+                    var n = Object.keys(data.addedByDay[l.id]).reduce(function (s, k) { return s + data.addedByDay[l.id][k]; }, 0);
+                    return '<span style="--dot:' + colorOf(l.id) + '">' + esc(l.name) + '<b>' + num(n) + '</b></span>';
+                }).join('') + '</div>' : '<div class="ij-note">' + esc(t('s_no_added')) + '</div>')
+                + '</section>';
+
+            // checks across all libraries, with the tip for the one with the most missing
+            if (last && last.statsComputedAtUtc) {
+                var sums = {};
+                libs.forEach(function (l) { activeChecks(l).forEach(function (c) { var s = sums[c.key] = sums[c.key] || { d: 0, a: 0 }; s.d += c.done; s.a += c.applicable; }); });
+                var keys = Object.keys(sums);
+                var order = ['refreshed', 'mediaInfo', 'primaryImage', 'overview', 'providerIds', 'trickplay', 'chapterImages'];
+                keys.sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); });
+                var worst = keys.slice().sort(function (a, b) { return (sums[b].a - sums[b].d) - (sums[a].a - sums[a].d); })[0];
+                h += '<section class="ij-spanel ij-glass"><h3>' + esc(t('s_checks')) + '</h3><div class="ij-bars">' + keys.map(function (k) {
+                    var s = sums[k], p2 = pct(s.d, s.a), miss = s.a - s.d;
+                    return '<div class="ij-barrow"><span>' + esc((t('check')[k] || [k])[0]) + '<small>' + num(s.d) + ' / ' + num(s.a) + '</small></span>'
+                        + '<div class="ij-meter' + (p2 >= 100 ? ' done' : '') + '"><i style="width:' + (p2 || 0).toFixed(1) + '%"></i></div>'
+                        + '<b>' + fmtPct(p2) + (miss ? '<small style="color:var(--ij-warn)">' + esc(t('missing_n', { n: num(miss) })) + '</small>' : '') + '</b></div>';
+                }).join('') + '</div>';
+                if (worst && sums[worst].a > sums[worst].d) {
+                    h += '<div class="ij-tips" style="margin-top:1em">' + tipRow(worst, last).replace('<b>', '<b>' + esc(t('s_top', { c: (t('check')[worst] || [worst])[0] })) + ' – ') + '</div>';
+                }
+                h += '</section>';
+            }
+
+            // task runs
+            h += '<section class="ij-spanel ij-glass"><h3>' + esc(t('s_tasks')) + '</h3>';
+            if (!runs.length) {
+                h += '<div class="ij-note">' + esc(t('s_no_tasks')) + '</div>';
+            } else {
+                var groups = {};
+                runs.forEach(function (r) { var k = r.key || r.name; (groups[k] = groups[k] || []).push(r); });
+                var gs = Object.keys(groups).map(function (k) {
+                    var list = groups[k];
+                    var secs = list.map(function (r) { return Math.max(0, (new Date(r.endUtc) - new Date(r.startUtc)) / 1000); });
+                    return { name: list[0].name || k, list: list, avg: secs.reduce(function (a, b) { return a + b; }, 0) / secs.length, last: list[0],
+                        failed: list.filter(function (r) { return r.status !== 'Completed'; }).length };
+                }).sort(function (a, b) { return b.avg - a.avg; });
+                var maxAvg = Math.max.apply(null, gs.map(function (g) { return g.avg; }).concat([1]));
+                h += '<div class="ij-bars">' + gs.map(function (g) {
+                    var lastSec = Math.max(0, (new Date(g.last.endUtc) - new Date(g.last.startUtc)) / 1000);
+                    return '<div class="ij-barrow"><span>' + esc(g.name) + '<small>' + esc(t('s_runs_n', { n: g.list.length })) + (g.failed ? ' · <span style="color:var(--ij-fail)">' + esc(t('s_failed', { n: g.failed })) + '</span>' : '') + '</small></span>'
+                        + '<div class="ij-meter time"><i style="width:' + (100 * g.avg / maxAvg).toFixed(1) + '%"></i></div>'
+                        + '<b>' + esc(dur(g.avg)) + '<small>' + esc(t('s_last', { d: dur(lastSec) })) + '</small></b></div>';
+                }).join('') + '</div>';
+                h += '<div class="ij-runs"><div class="ij-note">' + esc(t('s_recent_runs')) + '</div>' + runs.slice(0, 12).map(function (r) {
+                    var secs = Math.max(0, (new Date(r.endUtc) - new Date(r.startUtc)) / 1000);
+                    var cls = r.status === 'Completed' ? 'b-done' : (r.status === 'Cancelled' ? 'b-warn' : 'b-fail');
+                    return '<div class="ij-run"><b>' + esc(r.name || r.key) + '</b><span>' + esc(dayMonth(new Date(r.endUtc)) + ' ' + hm(r.endUtc)) + '</span><span>' + esc(dur(secs)) + '</span>'
+                        + '<span class="ij-badge ' + cls + '"' + (r.error ? ' title="' + esc(r.error) + '"' : '') + '>' + esc(t('res')[r.status] || r.status || '') + '</span></div>';
+                }).join('') + '</div>';
+            }
+            h += '</section>';
+            box.innerHTML = h;
         }, function (err) {
-            missing[key] = { error: t('error', { e: err && err.status ? 'HTTP ' + err.status : String(err) }) };
-            render();
+            box.innerHTML = '<div class="ij-error">' + esc(t('error', { e: err && err.status ? 'HTTP ' + err.status : String(err) })) + '</div>';
         });
     }
 
     /* ---------- page ---------- */
+    function renderOverview(force) {
+        if (!last) return;
+        var html = overview(last);
+        if (force || html !== lastOverview) {
+            page.querySelector('#ijOverview').innerHTML = html;
+            lastOverview = html;
+        }
+        justOpened = false;
+    }
     function render() {
         if (!last) return;
-        var data = last;
-        page.querySelector('#ijStatus').innerHTML = statusLine(data);
-        page.querySelector('#ijTotals').innerHTML = totals(data);
-        page.querySelector('#ijRecount').disabled = !!data.statsComputing;
-        page.querySelector('#ijRecountLabel').textContent = data.statsComputing ? t('recounting') : t('recount');
-        page.querySelector('#ijError').innerHTML = data.statsError ? '<div class="ij-warn">' + esc(t('stats_error', { e: data.statsError })) + '</div>' : '';
-        page.querySelector('#ijActivity').innerHTML = activity(data);
-        page.querySelector('#ijHistory').innerHTML = history(data);
-        // The library cards only change with a new count or a scan; rebuilding them on every poll
-        // would close hover states and make the images flicker.
-        var libHtml = libraries(data);
-        if (libHtml !== lastLibHtml) {
-            page.querySelector('#ijLibs').innerHTML = libHtml;
-            lastLibHtml = libHtml;
-        }
+        page.querySelector('#ijStatus').innerHTML = statusLine(last);
+        page.querySelector('#ijTotals').innerHTML = totals(last);
+        page.querySelector('#ijError').innerHTML = last.statsError ? '<div class="ij-warnbox">' + esc(t('stats_error', { e: last.statsError })) + '</div>' : '';
+        renderOverview(false);
+    }
+    function openDetail(kind, id) {
+        detail = { kind: kind, id: id };
+        selCheck = null;
+        justOpened = true;
+        renderOverview(true);
+        var back = page.querySelector('.ij-back');
+        if (back) back.focus({ preventScroll: true });
+        page.querySelector('.ij').scrollIntoView({ block: 'start' });
+    }
+    function closeDetail() {
+        var d = detail;
+        detail = null;
+        selCheck = null;
+        renderOverview(true);
+        if (!d) return;
+        var sel = d.kind === 'lib' ? '[data-lib="' + d.id + '"]' : '[data-job="' + d.id + '"]';
+        var el = page.querySelector(sel);
+        if (el) el.focus();
+    }
+    function showPage(name) {
+        currentPage = name;
+        page.querySelectorAll('.ij-nav [data-page]').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-page') === name)); });
+        ['overview', 'stats', 'settings'].forEach(function (n) {
+            page.querySelector('#ijPage' + n.charAt(0).toUpperCase() + n.slice(1)).hidden = name !== n;
+        });
+        if (name === 'stats') renderStats();
     }
     /** Something is being indexed: poll fast. */
     function isActive(data) {
@@ -1023,16 +1431,35 @@
         ApiClient.getJSON(ApiClient.getUrl('IndexJelly/Status', recount ? { recount: true } : {})).then(function (data) {
             var prevAt = last && last.statsComputedAtUtc;
             last = data;
-            // a new count finished: reload the open missing lists
-            if (prevAt && prevAt !== data.statsComputedAtUtc && selCheck) {
-                var cur = selectedLib(data);
-                if (cur) loadMissing(cur.id + '|' + selCheck);
+            var load = data.serverLoad;
+            serverHist.push(load && load.cpuPercent !== undefined ? load.cpuPercent : null);
+            if (serverHist.length > HIST_MAX) serverHist.shift();
+            if (prevAt && prevAt !== data.statsComputedAtUtc) {
+                statsCache = {};
+                if (selCheck && detail && detail.kind === 'lib') loadMissing(detail.id + '|' + selCheck);
             }
             render();
             schedule();
         }, function (err) {
             page.querySelector('#ijError').innerHTML = '<div class="ij-error">' + esc(t('error', { e: err && err.status ? 'HTTP ' + err.status : String(err) })) + '</div>';
             schedule();
+        });
+    }
+    function loadMissing(key) {
+        var parts = key.split('|');
+        missing[key] = { loading: true };
+        renderOverview(false);
+        ApiClient.getJSON(ApiClient.getUrl('IndexJelly/Missing', { libraryId: parts[0], check: parts[1] })).then(function (d) {
+            missing[key] = { data: d, statsAt: last && last.statsComputedAtUtc };
+            renderOverview(false);
+            // items fixed since the count: count again so the numbers catch up (once per count)
+            if (d.resolvedSinceCount && last && !last.statsComputing && recountedFor !== last.statsComputedAtUtc) {
+                recountedFor = last.statsComputedAtUtc;
+                load(true);
+            }
+        }, function (err) {
+            missing[key] = { error: t('error', { e: err && err.status ? 'HTTP ' + err.status : String(err) }) };
+            renderOverview(false);
         });
     }
     /** Next poll: the short interval while something is being indexed, the normal one otherwise. */
@@ -1069,23 +1496,69 @@
             page.querySelector('#ijShowPaths').checked = !!cfg.ShowPaths;
             page.querySelector('#ijTrickplay').checked = !!cfg.CheckTrickplay;
             page.querySelector('#ijChapters').checked = !!cfg.CheckChapterImages;
+            page.querySelector('#ijStatsDays').value = cfg.StatsDays === undefined || cfg.StatsDays === null ? 365 : cfg.StatsDays;
         }, function () { });
-    }
-    function flash(btn, key, back) {
-        btn.textContent = t(key);
-        setTimeout(function () { btn.textContent = t(back); }, 1500);
     }
     function post(url) {
         return ApiClient.ajax({ type: 'POST', url: ApiClient.getUrl(url) });
     }
+    function flash(btn, key, back) {
+        var label = btn.querySelector('span') || btn;
+        label.textContent = t(key);
+        setTimeout(function () { label.textContent = t(back); }, 1500);
+    }
 
+    /* ---------- events ---------- */
     page.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
-    page.querySelectorAll('[data-icon]').forEach(function (el) { el.outerHTML = icon(el.getAttribute('data-icon')); });
+    JELLY = (page.querySelector('.ij-brand svg') || {}).outerHTML || '';
+    JELLY = JELLY.replace(/id="ij-/g, 'id="ije-').replace(/url\(#ij-/g, 'url(#ije-');
 
-    page.querySelector('#ijGear').addEventListener('click', function () {
-        var p = page.querySelector('#ijSettings'), isOpen = !p.classList.contains('open');
-        p.classList.toggle('open', isOpen);
-        this.setAttribute('aria-expanded', isOpen);
+    page.querySelector('.ij-nav').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-page]');
+        if (b) showPage(b.getAttribute('data-page'));
+    });
+    page.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && detail && currentPage === 'overview') closeDetail();
+    });
+    var ov = page.querySelector('#ijOverview');
+    ov.addEventListener('toggle', function (e) {
+        var f = e.target.getAttribute && e.target.getAttribute('data-fold');
+        if (f) foldOpen[f] = e.target.open;
+    }, true);
+    ov.addEventListener('click', function (e) {
+        var el;
+        if ((el = e.target.closest('[data-back]'))) { closeDetail(); return; }
+        if ((el = e.target.closest('[data-job]'))) { openDetail('job', el.getAttribute('data-job')); return; }
+        if ((el = e.target.closest('[data-lib]'))) { openDetail('lib', el.getAttribute('data-lib')); return; }
+        if ((el = e.target.closest('[data-run]'))) {
+            el.disabled = true;
+            post('ScheduledTasks/Running/' + el.getAttribute('data-run')).then(function () { load(false); });
+            return;
+        }
+        if ((el = e.target.closest('[data-recount]'))) { el.disabled = true; load(true); return; }
+        if ((el = e.target.closest('[data-scanall]'))) {
+            var b = el;
+            post('Library/Refresh').then(function () { b.lastChild.textContent = t('scan_started'); setTimeout(function () { b.lastChild.textContent = t('scan_all'); }, 1500); load(false); });
+            return;
+        }
+        if ((el = e.target.closest('[data-scan]'))) {
+            el.disabled = true;
+            post('Items/' + el.getAttribute('data-scan') + '/Refresh?Recursive=true&ImageRefreshMode=Default&MetadataRefreshMode=Default&ReplaceAllImages=false&ReplaceAllMetadata=false')
+                .then(function () { load(false); });
+            return;
+        }
+        if (e.target.closest('[data-miss-close]')) { selCheck = null; renderOverview(true); return; }
+        if ((el = e.target.closest('[data-miss]'))) {
+            var check = el.getAttribute('data-miss');
+            selCheck = selCheck === check ? null : check;
+            if (selCheck && detail) loadMissing(detail.id + '|' + selCheck); else renderOverview(true);
+        }
+    });
+    page.querySelector('#ijPageStats').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-sdays]');
+        if (b) { sDays = +b.getAttribute('data-sdays'); renderStats(); return; }
+        var r = e.target.closest('[data-run]');
+        if (r) { r.disabled = true; post('ScheduledTasks/Running/' + r.getAttribute('data-run')).then(function () { load(false); }); }
     });
     page.querySelector('#ijSave').addEventListener('click', function () {
         var btn = this;
@@ -1097,54 +1570,35 @@
             cfg.ShowPaths = page.querySelector('#ijShowPaths').checked;
             cfg.CheckTrickplay = page.querySelector('#ijTrickplay').checked;
             cfg.CheckChapterImages = page.querySelector('#ijChapters').checked;
+            cfg.StatsDays = Math.max(0, parseInt(page.querySelector('#ijStatsDays').value, 10) || 0);
             return ApiClient.updatePluginConfiguration(pluginId, cfg);
         }).then(function () {
-            flash(btn, 'saved', 'save');
+            btn.textContent = t('saved');
+            setTimeout(function () { btn.textContent = t('save'); }, 1500);
+            statsCache = {};
             start();
         });
     });
-    page.querySelector('#ijRecount').addEventListener('click', function () { this.disabled = true; load(true); });
-    page.querySelector('#ijScanAll').addEventListener('click', function () {
+    var clearArmed = null;
+    page.querySelector('#ijClear').addEventListener('click', function () {
         var btn = this;
-        post('Library/Refresh').then(function () { flash(page.querySelector('#ijScanAllLabel'), 'scan_started', 'scan_all'); load(false); });
+        if (!clearArmed) {
+            btn.classList.add('sure');
+            btn.textContent = t('stats_clear_sure');
+            clearArmed = setTimeout(function () { clearArmed = null; btn.classList.remove('sure'); btn.textContent = t('stats_clear'); }, 4000);
+            return;
+        }
+        clearTimeout(clearArmed); clearArmed = null;
+        ApiClient.ajax({ type: 'DELETE', url: ApiClient.getUrl('IndexJelly/Stats') }).then(function () {
+            statsCache = {};
+            btn.classList.remove('sure');
+            btn.textContent = t('stats_cleared');
+            setTimeout(function () { btn.textContent = t('stats_clear'); }, 1500);
+        });
     });
     page.querySelector('#ijAuto').addEventListener('change', start);
     page.querySelector('#ijInterval').addEventListener('change', start);
     page.querySelector('#ijActiveInterval').addEventListener('change', start);
-    page.querySelector('#ijActSection').addEventListener('toggle', function (e) {
-        if (!e.target.classList) return;
-        if (e.target.classList.contains('ij-recent')) recentOpen = e.target.open;
-        else if (e.target.classList.contains('ij-tasks')) tasksOpen = e.target.open;
-    }, true);
-    page.querySelector('#ijActSection').addEventListener('click', function (e) {
-        var b = e.target.closest('[data-run]');
-        if (!b) return;
-        b.disabled = true;
-        post('ScheduledTasks/Running/' + b.getAttribute('data-run')).then(function () { load(false); });
-    });
-    page.querySelector('#ijLibs').addEventListener('click', function (e) {
-        var s = e.target.closest('[data-scan]');
-        if (s) {
-            s.disabled = true;
-            post('Items/' + s.getAttribute('data-scan') + '/Refresh?Recursive=true&ImageRefreshMode=Default&MetadataRefreshMode=Default&ReplaceAllImages=false&ReplaceAllMetadata=false')
-                .then(function () { s.textContent = t('scan_started'); load(false); });
-            return;
-        }
-        var l = e.target.closest('[data-lib]');
-        if (l) {
-            selLib = l.getAttribute('data-lib');
-            selCheck = null;
-            try { localStorage.setItem('indexjelly.lib', selLib); } catch (err) { /* private mode */ }
-            render();
-            return;
-        }
-        if (e.target.closest('[data-miss-close]')) { selCheck = null; render(); return; }
-        var m = e.target.closest('[data-miss]');
-        if (!m || !last) return;
-        var check = m.getAttribute('data-miss');
-        selCheck = selCheck === check ? null : check;
-        if (selCheck) loadMissing(selectedLib(last).id + '|' + selCheck); else render();
-    });
 
     page.addEventListener('pageshow', function () { loadConfig().then(start); });
     page.addEventListener('pagehide', stop);

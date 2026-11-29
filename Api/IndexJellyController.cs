@@ -27,20 +27,6 @@ namespace Jellyfin.Plugin.IndexJelly.Api;
 [Produces(MediaTypeNames.Application.Json)]
 public class IndexJellyController : ControllerBase
 {
-    /// <summary>Scheduled task keys that take part in indexing.</summary>
-    private static readonly HashSet<string> _indexingTaskKeys = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "RefreshLibrary",
-        "RefreshTrickplayImages",
-        "RefreshChapterImages",
-        "ExtractKeyframes",
-        "KeyframeExtraction",
-        "RefreshPeople",
-        "MediaSegmentExtract",
-        "AudioNormalization",
-        "RefreshMediaSegments"
-    };
-
     private static readonly JsonSerializerOptions _jsonOptions = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
@@ -54,6 +40,7 @@ public class IndexJellyController : ControllerBase
     private readonly IServerApplicationHost _appHost;
     private readonly IServiceProvider _services;
     private readonly ActivityTracker _activity;
+    private readonly StatsStore _stats;
     private readonly ILogger<IndexJellyController> _logger;
 
     public IndexJellyController(
@@ -63,6 +50,7 @@ public class IndexJellyController : ControllerBase
         IServerApplicationHost appHost,
         IServiceProvider services,
         ActivityTracker activity,
+        StatsStore stats,
         ILogger<IndexJellyController> logger)
     {
         _libraryManager = libraryManager;
@@ -71,6 +59,7 @@ public class IndexJellyController : ControllerBase
         _appHost = appHost;
         _services = services;
         _activity = activity;
+        _stats = stats;
         _logger = logger;
     }
 
@@ -93,7 +82,7 @@ public class IndexJellyController : ControllerBase
         var busy = tasks.Any(t => t.IsIndexing && t.State != nameof(TaskState.Idle))
                    || folders.Any(f => !string.IsNullOrEmpty(f.RefreshStatus) && f.RefreshStatus != "Idle");
         var lastFinish = tasks.Where(t => t.IsIndexing && t.LastEndUtc.HasValue).Select(t => t.LastEndUtc!.Value).DefaultIfEmpty().Max();
-        IndexStats.StartIfStale(_libraryManager, _mediaSourceManager, _services, _logger, config, recount, busy, lastFinish == default ? null : lastFinish);
+        IndexStats.StartIfStale(_libraryManager, _mediaSourceManager, _services, _stats, _logger, config, recount, busy, lastFinish == default ? null : lastFinish);
         var snapshot = IndexStats.Current;
 
         var response = new StatusResponse
@@ -118,6 +107,14 @@ public class IndexJellyController : ControllerBase
             _activity.Fill(response.Activity, config.ShowPaths);
             response.Activity.ProcessesAvailable = ProcessScanner.Available;
             response.Activity.Processes = ProcessScanner.Scan(_libraryManager, config.ShowPaths, _logger);
+            foreach (var p in response.Activity.Processes)
+            {
+                SystemStats.ReadProcess(p.Pid, out var cpu, out var mem);
+                p.CpuPercent = cpu;
+                p.MemoryBytes = mem;
+            }
+
+            response.ServerLoad = SystemStats.ReadSystem();
         }
         catch (Exception ex)
         {
@@ -151,6 +148,48 @@ public class IndexJellyController : ControllerBase
         }
 
         return new JsonResult(response, _jsonOptions);
+    }
+
+    /// <summary>Gets the statistics: the daily state of the libraries, the task runs and the items added per day.</summary>
+    /// <param name="days">The period in days; 0 for everything kept.</param>
+    /// <returns>The statistics.</returns>
+    [HttpGet("Stats")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public ActionResult GetStats([FromQuery] int days = 30)
+    {
+        var config = Plugin.Instance?.Configuration ?? new PluginConfiguration();
+        days = Math.Max(0, days);
+        var response = new StatsResponse
+        {
+            Days = days,
+            KeepDays = Math.Max(0, config.StatsDays),
+            Daily = _stats.ReadDaily(days),
+            Tasks = _stats.ReadTasks(days)
+        };
+
+        var snapshot = IndexStats.Current;
+        if (snapshot is not null)
+        {
+            var from = days > 0 ? StatsStore.DayOf(DateTime.UtcNow.AddDays(-(days - 1))) : string.Empty;
+            foreach (var (id, counts) in snapshot.Libraries)
+            {
+                response.AddedByDay[id] = counts.AddedByDay
+                    .Where(kv => string.CompareOrdinal(kv.Key, from) >= 0)
+                    .ToDictionary(kv => kv.Key, kv => kv.Value);
+            }
+        }
+
+        return new JsonResult(response, _jsonOptions);
+    }
+
+    /// <summary>Deletes the statistics (daily states and task runs).</summary>
+    /// <returns>No content.</returns>
+    [HttpDelete("Stats")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public ActionResult DeleteStats()
+    {
+        _stats.Clear();
+        return NoContent();
     }
 
     /// <summary>Gets the items of a library that do not pass a check yet (from the last count).</summary>
@@ -233,7 +272,7 @@ public class IndexJellyController : ControllerBase
             foreach (var w in _taskManager.ScheduledTasks)
             {
                 var key = SafeKey(w);
-                var indexing = key is not null && _indexingTaskKeys.Contains(key);
+                var indexing = key is not null && IndexingTasks.Keys.Contains(key);
                 var running = w.State != TaskState.Idle;
                 if (!indexing && !running && !string.Equals(w.Category, "Library", StringComparison.OrdinalIgnoreCase))
                 {

@@ -8,6 +8,7 @@ using Jellyfin.Plugin.IndexJelly.Api;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Controller.Providers;
+using MediaBrowser.Model.Tasks;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
@@ -27,16 +28,20 @@ public sealed class ActivityTracker : IHostedService, IDisposable
 
     private readonly ILibraryManager _libraryManager;
     private readonly IProviderManager _providerManager;
+    private readonly ITaskManager _taskManager;
+    private readonly StatsStore _stats;
     private readonly ILogger<ActivityTracker> _logger;
     private readonly object _sync = new();
     private readonly Dictionary<Guid, RefreshActivity> _refreshing = new();
     private readonly LinkedList<RecentActivity> _recent = new();
     private readonly List<(object Source, EventInfo Event, Delegate Handler)> _subscriptions = new();
 
-    public ActivityTracker(ILibraryManager libraryManager, IProviderManager providerManager, ILogger<ActivityTracker> logger)
+    public ActivityTracker(ILibraryManager libraryManager, IProviderManager providerManager, ITaskManager taskManager, StatsStore stats, ILogger<ActivityTracker> logger)
     {
         _libraryManager = libraryManager;
         _providerManager = providerManager;
+        _taskManager = taskManager;
+        _stats = stats;
         _logger = logger;
     }
 
@@ -45,6 +50,7 @@ public sealed class ActivityTracker : IHostedService, IDisposable
 
     public Task StartAsync(CancellationToken cancellationToken)
     {
+        Subscribe(_taskManager, "TaskCompleted", nameof(OnTaskCompleted));
         Subscribe(_providerManager, "RefreshStarted", nameof(OnRefreshStarted));
         Subscribe(_providerManager, "RefreshProgress", nameof(OnRefreshProgress));
         Subscribe(_providerManager, "RefreshCompleted", nameof(OnRefreshCompleted));
@@ -160,6 +166,51 @@ public sealed class ActivityTracker : IHostedService, IDisposable
         if (Accept(item))
         {
             AddRecent("Refreshed", item);
+        }
+    }
+
+    /// <summary>A scheduled task finished: indexing and library tasks go into the statistics.</summary>
+    private void OnTaskCompleted(object? sender, EventArgs e)
+    {
+        try
+        {
+            var worker = e.GetType().GetProperty("Task")?.GetValue(e) as IScheduledTaskWorker;
+            var result = e.GetType().GetProperty("Result")?.GetValue(e) as TaskResult;
+            if (result is null)
+            {
+                return;
+            }
+
+            string? key = result.Key;
+            string? category = null;
+            try
+            {
+                key ??= worker?.ScheduledTask?.Key;
+                category = worker?.Category;
+            }
+            catch
+            {
+                // the worker is only used for its key and category
+            }
+
+            if (!IndexingTasks.Relevant(key, category))
+            {
+                return;
+            }
+
+            _stats.RecordTask(new TaskRunRecord
+            {
+                Key = key,
+                Name = result.Name ?? worker?.Name,
+                StartUtc = DateTime.SpecifyKind(result.StartTimeUtc, DateTimeKind.Utc),
+                EndUtc = result.EndTimeUtc == default ? DateTime.UtcNow : DateTime.SpecifyKind(result.EndTimeUtc, DateTimeKind.Utc),
+                Status = result.Status.ToString(),
+                Error = result.ErrorMessage
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogDebug(ex, "IndexJelly: could not record a finished task");
         }
     }
 

@@ -62,6 +62,12 @@ public class ProcessActivity
 
     /// <summary>Gets or sets the file name of the input, when no item matched.</summary>
     public string? FileName { get; set; }
+
+    /// <summary>Gets or sets the CPU share of the process (of the whole machine, in percent); null on the first reading.</summary>
+    public double? CpuPercent { get; set; }
+
+    /// <summary>Gets or sets the resident memory of the process.</summary>
+    public long? MemoryBytes { get; set; }
 }
 
 public class RefreshActivity

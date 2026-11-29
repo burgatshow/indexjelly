@@ -17,8 +17,8 @@ The page lives in the Jellyfin dashboard (left menu → *IndexJelly*) and shares
 ### Features
 
 - **Activity**: running scheduled tasks (library scan, trickplay, chapter images, keyframes…) and per-library scans with live progress. When nothing is running, it shows when the last library scan finished and how. The library tasks can be started from here.
-- **Job details, Plex style**: under every running task, the items it is working on right now: thumbnail, title (click it to open the item's page), the operation (reading media info, generating trickplay images, extracting an image…) and the elapsed time. Folders being scanned (e.g. a series) show their own progress. Work that belongs to no running task, like a manual refresh, shows under *Outside scheduled tasks*. *Recently processed* lists the last items added, refreshed, updated or removed.
-- **Library overview**: one tile per library with its image, the indexed percentage, a small bar per check and how many are missing; a scan in progress shows on the tile. Click a tile to open that library below: one card per check (icon, percentage, bar, *complete* or *N missing*), item counts by type, items added in the last 24 hours and a *Scan library* button. The selected library is remembered in the browser.
+- **Job details, Plex style**: every running task is a card with the backdrop of the item it works on; its page lists the items it is working on right now: thumbnail, title (click it to open the item's page), the operation (reading media info, generating trickplay images, extracting an image…) and the elapsed time. Folders being scanned (e.g. a series) show their own progress. Work that belongs to no running task, like a manual refresh, shows under *Outside scheduled tasks*. *Recently processed* lists the last items added, refreshed, updated or removed.
+- **Library overview**: one tile per library with its image, the indexed percentage, a small bar per check and how many are missing; a scan in progress shows on the tile. Click a tile to open the library's page: one card per check (icon, percentage, bar, *complete* or *N missing*), item counts by type, items added in the last 24 hours and a *Scan library* button.
 - **Checks per library**, each with a progress bar and done / applicable counts:
 
 | Check | Counts | Passes when |
@@ -33,6 +33,9 @@ The page lives in the Jellyfin dashboard (left menu → *IndexJelly*) and shares
 
 - **Missing lists**: click *N missing* on a check card to see the items, with a poster, a link to each item, the date it was added and the file path.
 - **Buttons**: *Recount* starts a new count. *Scan all libraries* starts a library scan.
+- **Job and library pages**: click a running job or a library tile to open its own page (*Back* or Esc returns). The library page has the check cards, the missing lists, **tips** for every check with missing items (with a *Run now* button where a task fixes it) and the indexed percentage over the last 30 days.
+- **Statistics**: the indexed percentage per library over time, the items added per day or week, every check across all libraries, and the runs, durations and failures of the indexing tasks, for 7 / 30 / 90 days or everything. The data is stored in Jellyfin's data folder under `data/indexjelly` (`daily.json`: one state per library and day; `tasks.jsonl`: one line per finished task) and kept for 365 days by default.
+- **Server load**: CPU (with a short curve) and memory use of the server in the header, and the CPU and memory of every ffmpeg / ffprobe process of a job (Linux only).
 
 ### How counting works
 
@@ -42,7 +45,7 @@ Extras (trailers, featurettes), seasons and virtual (missing) episodes are not c
 
 ### Settings
 
-Settings are behind the *Settings* button: refresh interval, how old a count may get, list limit per check, file paths on/off, and the trickplay and chapter checks on/off. The trickplay and chapter checks are the slowest part of a count on big libraries.
+Settings have their own page: refresh intervals, how old a count may get, list limit per check, file paths on/off, the trickplay and chapter checks on/off, how long to keep the statistics, and a button that deletes them. The trickplay and chapter checks are the slowest part of a count on big libraries.
 
 ### Requirements
 
@@ -75,6 +78,8 @@ Copy the `IndexJelly_<version>` folder (or the unzipped release) into the Jellyf
 
 `GET /IndexJelly/Status[?recount=true]`: libraries, checks, running tasks. Administrators only.
 `GET /IndexJelly/Missing?libraryId=<id>&check=<key>`: the items missing a check, from the last count. Check keys: `refreshed`, `mediaInfo`, `primaryImage`, `overview`, `providerIds`, `trickplay`, `chapterImages`.
+`GET /IndexJelly/Stats?days=<n>`: daily states, task runs and items added per day of the last *n* days (0: everything kept).
+`DELETE /IndexJelly/Stats`: deletes the stored statistics.
 
 ### Limitations
 
@@ -102,8 +107,8 @@ Az oldal a Jellyfin vezérlőpultján érhető el (bal oldali menü → *IndexJe
 ### Funkciók
 
 - **Folyamatban**: a futó ütemezett feladatok (könyvtárszkennelés, trickplay, fejezetképek, keyframe-ek…) és a könyvtáranként futó szkennelések élő haladással. Ha semmi nem fut, azt látod, mikor és milyen eredménnyel ért véget az utolsó szkennelés. A könyvtári feladatok innen is indíthatók.
-- **Feladat-részletek a Plexhez hasonlóan**: minden futó feladat alatt látszik, mely elemeken dolgozik éppen. Mindegyiknél ott a bélyegkép, a cím (kattintásra az elem adatlapjára visz), a művelet (mediainfó olvasása, trickplay képek készítése, kép kinyerése…) és az eltelt idő. A szkennelt mappák (pl. egy sorozat) saját haladást is mutatnak. Ami nem tartozik futó feladathoz (pl. egy kézi frissítés), az a *Feladaton kívüli munka* alatt jelenik meg. A *Nemrég feldolgozva* listában az utoljára hozzáadott, frissített, módosított vagy törölt elemek látszanak.
-- **Könyvtár-áttekintő**: minden könyvtárnak van egy csempéje a könyvtár képével, az indexeltségi aránnyal, ellenőrzésenként egy kis sávval és a hiányzók számával; a futó szkennelés is látszik rajta. Egy csempére kattintva alatta megnyílik a könyvtár részletes nézete: ellenőrzésenként egy kártya (ikon, arány, sáv, *kész* vagy *N hiányzik*), elemszám típusonként, az elmúlt 24 órában hozzáadott elemek és *Könyvtár szkennelése* gomb. A böngésző megjegyzi, melyik könyvtár volt kiválasztva.
+- **Feladat-részletek a Plexhez hasonlóan**: minden futó feladat egy kártya a feldolgozott elem háttérképével; az oldalán látszik, mely elemeken dolgozik éppen. Mindegyiknél ott a bélyegkép, a cím (kattintásra az elem adatlapjára visz), a művelet (mediainfó olvasása, trickplay képek készítése, kép kinyerése…) és az eltelt idő. A szkennelt mappák (pl. egy sorozat) saját haladást is mutatnak. Ami nem tartozik futó feladathoz (pl. egy kézi frissítés), az a *Feladaton kívüli munka* alatt jelenik meg. A *Nemrég feldolgozva* listában az utoljára hozzáadott, frissített, módosított vagy törölt elemek látszanak.
+- **Könyvtár-áttekintő**: minden könyvtárnak van egy csempéje a könyvtár képével, az indexeltségi aránnyal, ellenőrzésenként egy kis sávval és a hiányzók számával; a futó szkennelés is látszik rajta. Egy csempére kattintva megnyílik a könyvtár oldala: ellenőrzésenként egy kártya (ikon, arány, sáv, *kész* vagy *N hiányzik*), elemszám típusonként, az elmúlt 24 órában hozzáadott elemek és *Könyvtár szkennelése* gomb.
 - **Ellenőrzések könyvtáranként**, mindegyik haladásjelzővel és kész / összes számmal:
 
 | Ellenőrzés | Mire vonatkozik | Mikor teljesül |
@@ -118,6 +123,9 @@ Az oldal a Jellyfin vezérlőpultján érhető el (bal oldali menü → *IndexJe
 
 - **Hiánylisták**: egy ellenőrzés kártyáján az *N hiányzik* címkére kattintva megjelennek az érintett elemek: poszter, link az elemre, a hozzáadás dátuma és a fájl útvonala.
 - **Gombok**: *Újraszámolás* (új számolást indít) és *Összes könyvtár szkennelése*.
+- **Feladat- és könyvtároldal**: egy futó feladatra vagy egy könyvtár csempéjére kattintva saját oldal nyílik (a *Vissza* gomb vagy az Esc visszavisz). A könyvtár oldalán ott vannak az ellenőrzések kártyái, a hiánylisták, minden hiányos ellenőrzéshez **tipp** (*Futtatás most* gombbal, ha egy feladat pótolja), és az indexeltség alakulása az elmúlt 30 napban.
+- **Statisztika**: az indexeltség alakulása könyvtáranként, a naponta vagy hetente hozzáadott elemek, az összes könyvtár ellenőrzései, valamint az indexelési feladatok futásai, futási ideje és hibái 7 / 30 / 90 napra vagy a teljes időszakra. Az adatok a Jellyfin adatmappájában, a `data/indexjelly` alatt vannak (`daily.json`: könyvtáranként és naponként egy állapot; `tasks.jsonl`: befejezett feladatonként egy sor), alapból 365 napig.
+- **Szerverterhelés**: a fejlécben a szerver CPU- (rövid görbével) és memóriahasználata, a feladatoknál pedig minden ffmpeg / ffprobe folyamat CPU- és memóriahasználata (csak Linuxon).
 
 ### Hogyan számol
 
@@ -127,7 +135,7 @@ Az extrák (előzetesek, kisfilmek), az évadok és a virtuális (hiányzó) epi
 
 ### Beállítások
 
-A *Beállítások* gomb mögött: frissítési gyakoriság, hány perc után számoljon újra, listalimit ellenőrzésenként, fájlútvonalak, valamint a trickplay- és a fejezetkép-ellenőrzés be- és kikapcsolása. Nagy könyvtáraknál ez a két ellenőrzés a számolás leglassabb része.
+A beállításoknak saját oldaluk van: frissítési gyakoriság, hány perc után számoljon újra, listalimit ellenőrzésenként, fájlútvonalak, a trickplay- és a fejezetkép-ellenőrzés be- és kikapcsolása, meddig őrizze a statisztikát, és egy gomb a törlésére. Nagy könyvtáraknál ez a két ellenőrzés a számolás leglassabb része.
 
 ### Követelmények, fordítás, telepítés
 
